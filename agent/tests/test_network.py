@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from lapremote.system.network import (
+from lapclicker.system.network import (
     Interface,
     is_lan_ip,
     is_virtual,

@@ -7,7 +7,7 @@
 @custom-variant land (@media (orientation: landscape) and (max-height: 560px));
 
 /*
- * LapRemote design tokens. Dark, premium, glass surfaces.
+ * LapClicker design tokens. Dark, premium, glass surfaces.
  * Contrast (on --color-bg #07070b): text 18.9:1, secondary 7.9:1, tertiary 5.1:1 (all AA).
  */
 @theme {
@@ -60,6 +60,23 @@
   --color-warn: #8a5a00;
   --color-danger: #c42a45;
   --shadow-soft: 0 10px 30px -16px rgb(15 18 40 / 0.35);
+}
+
+/* Text centred on its capitals: without this a label rides about a pixel high, because its box
+   keeps room for accents above and for g, p and y below. */
+@supports (text-box: trim-both cap alphabetic) {
+  /* Also every label under an icon (a button laid out top to bottom). */
+  .trim-text,
+  button.flex-col > :is(span, p):not(:has(svg, img)) {
+    text-box: trim-both cap alphabetic;
+  }
+  /* A trimmed box ends at the baseline, so a label that clips its overflow keeps room for the
+     tails of g, p and y, without moving. */
+  .trim-text:is(.truncate, [class*='line-clamp']),
+  button.flex-col > :is(span, p):is(.truncate, [class*='line-clamp']):not(:has(svg, img)) {
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+  }
 }
 
 :root {

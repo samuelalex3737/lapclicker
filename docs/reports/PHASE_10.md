@@ -37,7 +37,7 @@ $ uv run --project agent python scripts/check.py
   PASS ruff check, ruff format, mypy --strict, protocol schema, pytest (313, then 314 with the
   media fallback test), eslint, tsc, vitest (216), playwright (77)
 $ uv run --project agent python scripts/build_agent.py
-[build_agent] built C:\dev\lapremotegent\dist\LapRemote\LapRemote.exe (60 MB folder)
+[build_agent] built C:\dev\lapclickergent\dist\LapClicker\LapClicker.exe (60 MB folder)
 ```
 
 ### Done criteria

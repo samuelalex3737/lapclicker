@@ -119,8 +119,8 @@ test('music player: artwork colour theme, live position, drag-to-seek, swipe for
 
 test('auto-switch moves to movie controls by itself when turned on', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('lapremote.autoSwitch', '1')
-    localStorage.setItem('lapremote.tab', 'keys')
+    localStorage.setItem('lapclicker.autoSwitch', '1')
+    localStorage.setItem('lapclicker.tab', 'keys')
   })
   const agent = new FakeAgent({ sessions: [session()], context: null })
   await agent.install(page)

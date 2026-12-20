@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { memoryCredentialStore } from '../../src/lib/credentials.ts'
 import {
   backoffDelay,
+  CHALLENGE_WAIT_MS,
   isRealtime,
   RemoteClient,
   RequestError,
@@ -30,9 +31,11 @@ class FakeSocket implements SocketLike {
     this.closedWith = code
   }
 
-  open(): void {
+  /** Opens like an agent from 1.1 on: the first message is auth.challenge (pass false for an older agent). */
+  open(challenge: string | false = 'ab'.repeat(32)): void {
     this.readyState = 1
     this.onopen?.()
+    if (challenge !== false) this.deliver('auth.challenge', { nonce: challenge }, 's0')
   }
 
   deliver(type: string, payload: unknown, id = 's1'): void {
@@ -304,5 +307,94 @@ describe('isRealtime', () => {
     expect(isRealtime('preview.ack')).toBe(true)
     expect(isRealtime('ping')).toBe(true)
     expect(isRealtime('media.toggle')).toBe(false)
+  })
+})
+
+
+function latest(): FakeSocket {
+  const s = FakeSocket.all.at(-1)
+  if (s === undefined) throw new Error('no socket yet')
+  return s
+}
+
+describe('reconnecting with a proof (auth.challenge)', () => {
+  const VECTOR = { token: 'lapclicker-test-token', nonce: 'ab'.repeat(32), proof: '57ba0368f2f58bf7095fafe3355d1c569e31a3d6f35ff9828b2e3b130733fe93' }
+
+  function proofClient(subtle: SubtleCrypto | null) {
+    const store = memoryCredentialStore({ deviceId: 'dev1', token: VECTOR.token })
+    const client = new RemoteClient({
+      url: () => 'ws://laptop/ws',
+      store,
+      createSocket: (url) => new FakeSocket(url),
+      deviceName: 'Pixel',
+      platform: 'android',
+      subtle,
+    })
+    return client
+  }
+
+  it('answers the challenge with the proof and never sends the token', async () => {
+    const client = proofClient(globalThis.crypto.subtle)
+    client.start()
+    const s = latest()
+    s.open(VECTOR.nonce)
+    await vi.waitFor(() => {
+      expect(s.sent.map((m) => m.type)).toEqual(['auth.prove'])
+    })
+    expect(s.sent[0]?.payload).toEqual({ deviceId: 'dev1', proof: VECTOR.proof })
+    expect(JSON.stringify(s.sent)).not.toContain(VECTOR.token)
+    s.deliver('auth.ok', { ...authOk(), agentId: '0123456789abcdef' })
+    expect(client.getSnapshot().session?.agentId).toBe('0123456789abcdef')
+    // The fallback timer must not fire later.
+    vi.advanceTimersByTime(5000)
+    expect(s.sent.filter((m) => m.type.startsWith('auth.')).map((m) => m.type)).toEqual(['auth.prove'])
+  })
+
+  it('uses auth.resume without Web Crypto (a plain-http page)', () => {
+    const client = proofClient(null)
+    client.start()
+    const s = latest()
+    s.open()
+    expect(s.sent[0]).toMatchObject({ type: 'auth.resume', payload: { deviceId: 'dev1', token: VECTOR.token } })
+  })
+
+  it('falls back to auth.resume when an older laptop sends no challenge', () => {
+    const client = proofClient(globalThis.crypto.subtle)
+    client.start()
+    const s = latest()
+    s.open(false)
+    expect(s.sent).toEqual([])
+    vi.advanceTimersByTime(CHALLENGE_WAIT_MS - 1)
+    expect(s.sent).toEqual([])
+    vi.advanceTimersByTime(1)
+    expect(s.sent.map((m) => m.type)).toEqual(['auth.resume'])
+  })
+
+  it('pairing ignores the challenge, and agentId is null from older laptops', () => {
+    const { client, socket } = makeClient()
+    client.pair('123456')
+    socket().open()
+    expect(socket().sent.map((m) => m.type)).toEqual(['auth.pair'])
+    socket().deliver('auth.ok', authOk('tok-1'))
+    expect(client.getSnapshot().session?.agentId).toBeNull()
+  })
+
+  it('asks for the address on every connect (the Android app can switch laptops)', () => {
+    let address = 'ws://192.168.1.33:7777/ws'
+    const client = new RemoteClient({
+      url: () => address,
+      store: memoryCredentialStore({ deviceId: 'dev1', token: 'tok' }),
+      createSocket: (url) => new FakeSocket(url),
+      deviceName: 'Pixel',
+      platform: 'android',
+    })
+    client.start()
+    expect(FakeSocket.all.at(-1)?.url).toBe('ws://192.168.1.33:7777/ws')
+    latest().open()
+    latest().deliver('auth.ok', authOk())
+    address = 'ws://172.20.64.133:7777/ws'
+    latest().drop()
+    vi.advanceTimersByTime(500)
+    expect(FakeSocket.all.at(-1)?.url).toBe('ws://172.20.64.133:7777/ws')
   })
 })

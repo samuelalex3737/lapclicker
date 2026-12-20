@@ -37,9 +37,18 @@ test('frames are acked once drawn, taps click where tapped, hold is a right clic
   expect(click.x).toBeCloseTo(0.5, 2)
   expect(click.y).toBeCloseTo(0.5, 2)
 
-  // A tap on the letterbox bar does nothing.
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + 4)
-  await page.waitForTimeout(200)
+  // Upright, the picture takes the laptop screen's shape, and a trackpad fills the space
+  // below it on the same page: a tap there is a normal click, not a click on a spot.
+  const pad = await page.getByTestId('trackpad-surface').boundingBox()
+  if (pad === null) throw new Error('no trackpad under the preview')
+  const portrait = (page.viewportSize()?.height ?? 0) > (page.viewportSize()?.width ?? 0)
+  if (portrait) {
+    expect(box.width / box.height).toBeCloseTo(1920 / 1080, 1)
+    expect(pad.y).toBeGreaterThan(box.y + box.height - 1)
+  }
+  expect(pad.height).toBeGreaterThan(100)
+  await page.touchscreen.tap(pad.x + pad.width / 2, pad.y + pad.height / 2)
+  await expect.poll(() => agent.of('input.click').length).toBe(1)
   expect(agent.of('input.absclick').length).toBe(1)
 
   await expectTapTargets(page)

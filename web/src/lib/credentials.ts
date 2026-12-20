@@ -12,7 +12,7 @@ export interface CredentialStore {
   clear(): void
 }
 
-export const CREDENTIALS_KEY = 'lapremote.credentials.v1'
+export const CREDENTIALS_KEY = 'lapclicker.credentials.v1'
 
 function browserStorage(): Storage | null {
   try {

@@ -1,6 +1,6 @@
-# LapRemote security
+# LapClicker security
 
-LapRemote lets a phone drive a laptop's mouse, keyboard and media, so the agent treats every
+LapClicker lets a phone drive a laptop's mouse, keyboard and media, so the agent treats every
 message as untrusted. This document has the threat model, every mitigation, the list of programs
 the agent can start, and the risks that remain.
 
@@ -10,7 +10,7 @@ the agent can start, and the risks that remain.
 (preview), what's playing, the device tokens, and the person's typed text and AI requests.
 
 **Trust boundaries:** the Wi-Fi network, the phone's browser, other websites open on the phone
-or the laptop, the laptop's own browser, the AI model's output, and files under `~/.lapremote`.
+or the laptop, the laptop's own browser, the AI model's output, and files under `~/.lapclicker`.
 
 | Threat | Who | Mitigation | Residual risk |
 |---|---|---|---|
@@ -26,7 +26,7 @@ or the laptop, the laptop's own browser, the AI model's output, and files under 
 | Flooding or huge messages | Any connected socket | 300 msg/s, 10 key.text/s, 256 KB frames, 5 s auth deadline, validation never crashes the socket | A flood from a paired phone can make that phone's own input laggy |
 | Leaking secrets in logs | Anyone reading logs | Tokens, codes, typed text and AI text are never logged; only lengths and types | Window titles appear in context messages to paired phones, not in logs |
 | Screen exposure | A paired guest, a sniffer | Preview is owner-only; frames are never stored; on plain http frames can be sniffed | Use HTTPS for privacy on shared networks |
-| Tampered data files | Malware already on the laptop | Files are written atomically; a broken `devices.json` is moved aside and the agent fails closed (no devices); a broken `config.json` stops the agent with a clear message | Malware with the person's account can do anything LapRemote can, by definition |
+| Tampered data files | Malware already on the laptop | Files are written atomically; a broken `devices.json` is moved aside and the agent fails closed (no devices); a broken `config.json` stops the agent with a clear message | Malware with the person's account can do anything LapClicker can, by definition |
 | Supply chain | Dependencies | Locked with `uv.lock` and `package-lock.json`; no runtime downloads | Normal open-source dependency risk |
 
 ## Implemented (Phase 1)
@@ -65,9 +65,10 @@ arguments. No argument ever contains text from the phone:
 | `system/volume.py` | `osascript` / `pactl` | fixed scripts or sink names with integers and booleans formatted by the agent |
 | `system/context.py` | `xdotool` (Linux X11) | `getactivewindow getwindowname` / `getwindowpid` only |
 | `shortcuts.py` | the preferred browser (found at a fixed install path or by `which`), `/usr/bin/open`, `gio`, or a stored app | one argument: an http(s) URL that has already been validated, or a stored app path or bundle id validated when it was saved (must exist and be an app type). No shell and no extra arguments. On Windows apps start with `os.startfile`. |
-| `tray.py` | `/usr/bin/open` (macOS), `xdg-open` (Linux); `os.startfile` on Windows | one argument: LapRemote's own logs folder |
+| `tray.py` | `/usr/bin/open` (macOS), `xdg-open` (Linux); `os.startfile` on Windows | one argument: LapClicker's own logs folder |
 | `tray.py`, `__main__.py` | the default browser via `webbrowser.open` | the fixed local dashboard URL `http://127.0.0.1:<port>/desktop` |
-| `autostart.py` | `schtasks.exe` (Windows) | `/create` with an XML file LapRemote writes (fixed program and arguments, the current user), `/query` and `/delete` for the task named LapRemote |
+| `packaging/installer.iss` (setup file, not the agent) | `netsh.exe`, `taskkill.exe` | one inbound rule for `LapClicker.exe` with `remoteip=localsubnet`, and its removal; closing LapClicker before uninstalling |
+| `autostart.py` | `schtasks.exe` (Windows) | `/create` with an XML file LapClicker writes (fixed program and arguments, the current user), `/query` and `/delete` for the task named LapClicker |
 | `system/power.py` | `shutdown` (Windows), `pmset` / `osascript` (macOS), `loginctl` / `systemctl` (Linux) | fixed arguments chosen from the action name |
 
 Power actions also need a single-use, action-bound confirm token that lives for 10 seconds
@@ -102,7 +103,7 @@ configured cert and key, and refuses to start if either file is missing. See `do
 - `/desktop` and `/desktop/api/*` answer only requests from a loopback address whose `Host`
   header is `127.0.0.1`, `localhost` or `[::1]`. Anything else gets 404, so other machines on
   the Wi-Fi can't see it and DNS rebinding can't reach it.
-- Every change (`POST`) also needs the `X-LapRemote-Desktop: 1` header and, when the browser
+- Every change (`POST`) also needs the `X-LapClicker-Desktop: 1` header and, when the browser
   sends one, a localhost `Origin`. A web page open in the laptop's browser can't add that header
   without a CORS preflight, which the agent never allows, so it can't pair, revoke, pause or
   change settings.
@@ -124,7 +125,7 @@ configured cert and key, and refuses to start if either file is missing. See `do
 - **Upload** (`POST /api/upload`): owner token in headers (never the URL), the same Origin check
   as the socket, one upload at a time per phone, a 100 MB cap enforced while streaming, a free
   disk check, cleaned names (no folders, no reserved Windows names, no control characters), no
-  overwriting, saved only in `Downloads\LapRemote`, never opened, and marked as downloaded from
+  overwriting, saved only in `Downloads\LapClicker`, never opened, and marked as downloaded from
   the internet (`Zone.Identifier`) so SmartScreen checks it if someone opens it. Names are not
   logged.
 - **Clipboard and links**: owner-only; clipboard text is never logged (only its length); links
@@ -144,9 +145,58 @@ configured cert and key, and refuses to start if either file is missing. See `do
   agent has seen. Health checks to other laptops send nothing and read only `/api/health`.
 - **Lock screen**: plays a silent sound generated on the phone; nothing is downloaded.
 - **Wi-Fi address changes**: the laptop remembers its last LAN address in
-  `~/.lapremote/network.json` and checks it every 10 seconds (a local lookup, no packets
+  `~/.lapclicker/network.json` and checks it every 10 seconds (a local lookup, no packets
   sent). A change only opens the local dashboard; it never changes a device's role. A phone that
   pairs again at the new address is a guest until the person at the laptop makes it the owner.
+
+## Android app (approved 2026-11-30)
+
+- **Reconnecting without the token.** Every socket starts with a fresh 32-byte nonce
+  (`auth.challenge`). The app answers with `HMAC-SHA256(SHA-256(token), nonce)`
+  (`auth.prove`); the agent checks it against the `SHA-256(token)` it already stores. One try per
+  socket, so a wrong or replayed proof needs a new socket and a new nonce. Someone recording the
+  Wi-Fi sees only proofs for nonces that will never be issued again. This matters because the
+  app connects by laptop id to whatever address announces that id. A device faking the id
+  gets a useless proof, never the token. Pairing itself still sends the token once (in
+  `auth.ok`), and the file upload endpoint still takes the token in a header.
+- **The app's origin.** The socket and `POST /api/upload` also accept `Origin: http://localhost`
+  (exactly that, no port), which is where the Android app serves its bundled page. Any page
+  with that origin still needs a pairing code, a token or a proof. CORS headers are sent for that
+  origin only, and only on the upload endpoint (no cookies are involved anywhere).
+- **Only the local network.** The app accepts laptop addresses only in private IPv4 ranges,
+  link-local or `.local` names (`isLaptopHost`), both from discovery and when typed. The
+  native plugin also drops non-private addresses and malformed ids. Cleartext http/ws is allowed
+  in the app's network security config because Android can't limit it to address ranges; the
+  app's own checks keep it on the LAN.
+- **Storage.** Saved laptops (ids, addresses, device ids, tokens) are encrypted with AES-GCM
+  using a key that never leaves the Android Keystore. App backups are off, so the tokens never
+  leave the phone.
+- **Bluetooth mode.** The phone acts as a plain Bluetooth keyboard and mouse. Pairing and
+  encryption are Bluetooth's own: the person confirms the pairing on both devices. LapClicker
+  sends nothing else and reads nothing from the laptop. The phone is visible to others only for
+  the 2 minutes Android asks about each time. Key and button releases are retried until they go
+  out, and everything is released when the app leaves the screen, so nothing stays pressed. Typed
+  text is never logged. It asks for the "nearby devices" permission only when the mode is picked.
+- **Opening the download page** from Bluetooth mode: the phone, as the laptop's keyboard, presses
+  Win+R and types one fixed https address built into the app (`src/lib/site.ts`), only when the
+  person taps the button. Nothing else can use it.
+- **Ads.** The AdMob SDK is closed source (an exception to the "free and open source only"
+  rule, chosen to fund the project). It is only in the Android build; the browser build has
+  no ad code. Ads run in Google's own views, not in the page, and never on screens that control
+  the laptop.
+
+## Windows setup file
+
+- **Firewall.** One inbound rule, for `LapClicker.exe` only and from the local network only, on every
+  network type, because Windows calls most home Wi-Fi public. On a shared network (a cafe), others
+  there can reach the pairing page, but nothing works without a code from the laptop's screen.
+- **Rights.** Setup asks for administrator rights; LapClicker and its sign-in task run as the
+  signed-in person. In Program Files, other programs running as that person can't replace it.
+- **Microsoft Store version.** Signed by Microsoft. Its package opens TCP 7777 and UDP 5353 for
+  LapClicker on every network type; a package can't say "local network only", so pairing is the
+  protection there. It declares full trust because it moves the mouse and reads the screen.
+- **Not signed yet**, so it can't be told from a tampered copy. `build_installer.py` prints the
+  SHA-256 to publish next to it until it is signed (docs/WINDOWS_INSTALLER.md).
 
 ## Residual risks and known limits
 

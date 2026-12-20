@@ -8,12 +8,18 @@ from dataclasses import replace
 
 from PIL import Image
 
-from lapremote.ai.providers import ChatMessage, ProviderError
-from lapremote.clipboard import ClipboardError
-from lapremote.media.base import MediaBackend, MediaCommand, SessionSnapshot, now_ms, thumbnail_jpeg
-from lapremote.protocol import AppInfo, PowerActionName
-from lapremote.shortcuts import LaunchError
-from lapremote.system.volume import VolumeError
+from lapclicker.ai.providers import ChatMessage, ProviderError
+from lapclicker.clipboard import ClipboardError
+from lapclicker.media.base import (
+    MediaBackend,
+    MediaCommand,
+    SessionSnapshot,
+    now_ms,
+    thumbnail_jpeg,
+)
+from lapclicker.protocol import AppInfo, PowerActionName
+from lapclicker.shortcuts import LaunchError
+from lapclicker.system.volume import VolumeError
 
 
 def jpeg(color: tuple[int, int, int] = (200, 30, 30), size: int = 400) -> bytes:

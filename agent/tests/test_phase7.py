@@ -11,15 +11,21 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from lapremote.config import Config
-from lapremote.core import Agent
-from lapremote.protocol import PowerActionName, Scene
-from lapremote.router import ActionError
-from lapremote.scenes import SceneStore, run_steps
-from lapremote.shortcuts import ShortcutStore, validate_app_target
-from lapremote.storage import load_or_seed
-from lapremote.system.power import PowerService
-from lapremote.timer import NO_DURATION, NOTHING_PLAYING, SleepTimer, fade_levels, seconds_until_end
+from lapclicker.config import Config
+from lapclicker.core import Agent
+from lapclicker.protocol import PowerActionName, Scene
+from lapclicker.router import ActionError
+from lapclicker.scenes import SceneStore, run_steps
+from lapclicker.shortcuts import ShortcutStore, validate_app_target
+from lapclicker.storage import load_or_seed
+from lapclicker.system.power import PowerService
+from lapclicker.timer import (
+    NO_DURATION,
+    NOTHING_PLAYING,
+    SleepTimer,
+    fade_levels,
+    seconds_until_end,
+)
 
 from .fakes import FakeBrightness, FakeLauncher, FakeMediaBackend, FakePower, FakeVolume, session
 from .wsclient import Phone, make_app, pair_new, phone
@@ -450,7 +456,7 @@ def test_brightness_unavailable(isolated_home: Path) -> None:
     sys.platform != "win32", reason="real brightness is read on the Windows dev laptop"
 )
 def test_real_brightness_read_only() -> None:
-    from lapremote.system.brightness import create_brightness_backend  # noqa: PLC0415
+    from lapclicker.system.brightness import create_brightness_backend  # noqa: PLC0415
 
     backend, reason = create_brightness_backend("windows")
     assert backend is not None, reason

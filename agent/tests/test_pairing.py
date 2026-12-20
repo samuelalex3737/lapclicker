@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from lapremote.security.pairing import (
+from lapclicker.security.pairing import (
     DeviceStore,
     LastOwnerError,
     PairingManager,

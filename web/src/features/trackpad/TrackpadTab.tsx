@@ -32,14 +32,23 @@ export function TrackpadTab() {
         <FeatureGate feature="input" title="The trackpad">
           <Trackpad client={client} session={session} />
         </FeatureGate>
-      ) : session.role !== 'owner' ? (
-        <Card>
-          <p className="text-[var(--color-text-secondary)]">Only the owner can see and click the laptop screen.</p>
-        </Card>
       ) : (
-        <FeatureGate feature="preview" title="Screen preview">
-          <ScreenPreview client={client} />
-        </FeatureGate>
+        // The screen on top (or on the left when sideways) with a trackpad under it: tap the
+        // picture to click a spot, or steer the pointer, which is drawn in the picture.
+        <div className="flex min-h-0 flex-1 flex-col gap-2 landscape:flex-row landscape:gap-3" data-testid="screen-and-trackpad">
+          {session.role !== 'owner' ? (
+            <Card>
+              <p className="text-[var(--color-text-secondary)]">Only the owner can see and click the laptop screen.</p>
+            </Card>
+          ) : (
+            <FeatureGate feature="preview" title="Screen preview">
+              <ScreenPreview client={client} withTrackpad />
+            </FeatureGate>
+          )}
+          <FeatureGate feature="input" title="The trackpad">
+            <Trackpad client={client} session={session} />
+          </FeatureGate>
+        </div>
       )}
     </div>
   )

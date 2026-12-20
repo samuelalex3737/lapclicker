@@ -1,4 +1,4 @@
-// Generated from agent/lapremote/layouts.py default_layouts("windows"). Do not edit by hand.
+// Generated from agent/lapclicker/layouts.py default_layouts("windows"). Do not edit by hand.
 export const DEFAULT_LAYOUTS = [
   {
     "id": "zoom",

@@ -86,7 +86,7 @@ export function LayoutPad() {
               }}
             >
               {Icon !== undefined && <Icon className="h-6 w-6" aria-hidden="true" />}
-              <span className="line-clamp-2 leading-tight">{b.label}</span>
+              <span className="leading-tight break-words">{b.label}</span>
             </button>
           )
         })}

@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from lapremote import __version__
-from lapremote.server import origin_allowed
+from lapclicker import __version__
+from lapclicker.server import origin_allowed
 
 from .wsclient import make_app
 
@@ -44,7 +44,7 @@ def test_not_built_page_when_static_missing(isolated_home: Path) -> None:
 def static_dir(tmp_path: Path) -> Path:
     root = tmp_path / "static"
     (root / "assets").mkdir(parents=True)
-    (root / "index.html").write_text("<!doctype html><title>LapRemote</title>", encoding="utf-8")
+    (root / "index.html").write_text("<!doctype html><title>LapClicker</title>", encoding="utf-8")
     (root / "assets" / "app-abc123.js").write_text("console.log(1)", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("nope", encoding="utf-8")
     return root
@@ -54,14 +54,14 @@ def test_static_app_is_served_with_spa_fallback(isolated_home: Path, static_dir:
     with TestClient(make_app(isolated_home, static_dir=static_dir)) as client:
         index = client.get("/?pair=123456")
         assert index.status_code == 200
-        assert "LapRemote" in index.text
+        assert "LapClicker" in index.text
         assert index.headers["cache-control"] == "no-cache"
         asset = client.get("/assets/app-abc123.js")
         assert asset.status_code == 200
         assert "immutable" in asset.headers["cache-control"]
         deep = client.get("/settings/devices")
         assert deep.status_code == 200
-        assert "LapRemote" in deep.text
+        assert "LapClicker" in deep.text
         assert client.get("/api/health").json()["ok"] is True
         assert client.get("/api/unknown").status_code == 404
 
@@ -77,7 +77,7 @@ def test_static_blocks_path_traversal(isolated_home: Path, static_dir: Path) -> 
     ("origin", "host", "allowed"),
     [
         ("http://192.168.1.20:7777", "192.168.1.20:7777", True),
-        ("http://LAPREMOTE.local:7777", "lapremote.local:7777", True),
+        ("http://LAPCLICKER.local:7777", "lapclicker.local:7777", True),
         ("https://box.tailnet.ts.net", "box.tailnet.ts.net", True),
         ("https://box.tailnet.ts.net", "box.tailnet.ts.net:443", True),
         ("http://localhost:5173", "localhost:5173", True),

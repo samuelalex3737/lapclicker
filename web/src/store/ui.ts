@@ -50,9 +50,9 @@ interface UiState {
 
 export const TAB_ORDER: TabId[] = ['now', 'trackpad', 'keys', 'launch', 'more']
 
-const TAB_KEY = 'lapremote.tab'
-const THEME_KEY = 'lapremote.theme'
-const LOCK_KEY = 'lapremote.lockScreen'
+const TAB_KEY = 'lapclicker.tab'
+const THEME_KEY = 'lapclicker.theme'
+const LOCK_KEY = 'lapclicker.lockScreen'
 
 function initialLockScreen(): boolean {
   try {
@@ -77,7 +77,7 @@ export function applyTheme(theme: Theme): void {
   bar?.setAttribute('content', theme === 'light' ? '#f4f5f9' : '#07070b')
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme)
 }
-const AUTO_SWITCH_KEY = 'lapremote.autoSwitch'
+const AUTO_SWITCH_KEY = 'lapclicker.autoSwitch'
 
 function initialAutoSwitch(): boolean {
   try {

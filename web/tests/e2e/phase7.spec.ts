@@ -25,18 +25,16 @@ async function checks(page: Page, testInfo: { project: { name: string }; outputP
   await page.screenshot({ path: testInfo.outputPath(`${testInfo.project.name}-${name}.png`), fullPage: true })
 }
 
-test('keys: send text, live typing, quick keys, combo builder and shortcuts', async ({ page }, testInfo) => {
+test('keys: live typing, quick keys, combo builder and shortcuts', async ({ page }, testInfo) => {
   const agent = await start(page)
   await tab(page, 'Keys')
-  await page.getByPlaceholder('Text is typed where the cursor is').fill('hello laptop')
-  await page.getByRole('button', { name: 'Send' }).click()
-  await expect.poll(() => agent.of('key.text').map((m) => m.payload.text)).toEqual(['hello laptop'])
-
-  await page.getByRole('radio', { name: 'Live' }).click()
-  const live = page.getByPlaceholder('Start typing')
+  // One way to type: every keystroke goes straight to the laptop (no separate Send box).
+  await expect(page.getByRole('radio')).toHaveText(['Typing', 'Buttons'])
+  await expect(page.getByRole('button', { name: 'Send' })).toHaveCount(0)
+  const live = page.getByPlaceholder('Type here - it appears on the laptop')
   await live.fill('hi')
   await live.fill('h')
-  await expect.poll(() => agent.of('key.text').map((m) => m.payload.text)).toEqual(['hello laptop', 'hi'])
+  await expect.poll(() => agent.of('key.text').map((m) => m.payload.text)).toEqual(['hi'])
   await expect.poll(() => agent.of('key.press').map((m) => m.payload.key)).toEqual(['backspace'])
 
   await page.getByRole('button', { name: 'Start' }).click()

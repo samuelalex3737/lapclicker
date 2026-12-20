@@ -1,5 +1,5 @@
 /**
- * LapRemote wire protocol - zod mirror of agent/lapremote/protocol.py.
+ * LapClicker wire protocol - zod mirror of agent/lapclicker/protocol.py.
  *
  * protocol.py is the source of truth. tests/unit/protocol.sync.test.ts fails if
  * this file drifts from docs/PROTOCOL.md or shared/protocol.schema.json.
@@ -271,6 +271,7 @@ export const aiStepResultSchema = obj({
 
 // ---------------------------------------------------------------- client -> agent payloads
 
+const hex64 = z.string().regex(/^[0-9a-f]{64}$/)
 const mediaTarget = obj({ sessionId: z.string().nullish() })
 const inputButton = obj({ button: buttonSchema })
 
@@ -283,6 +284,11 @@ export const clientPayloads = {
   'auth.resume': obj({
     deviceId: z.string().min(1).max(64),
     token: z.string().min(1).max(128),
+  }),
+  /** Reconnect without the token: hex(HMAC-SHA256(key = SHA-256(token), msg = nonce)). */
+  'auth.prove': obj({
+    deviceId: z.string().min(1).max(64),
+    proof: hex64,
   }),
   'input.move': obj({ dx: coord, dy: coord }),
   'input.click': inputButton,
@@ -364,6 +370,7 @@ const o = 'owner' as const
 export const CLIENT_RULES: Record<ClientType, { role: RequiredRole; reply: ReplyKind }> = {
   'auth.pair': { role: 'none', reply: 'reply' },
   'auth.resume': { role: 'none', reply: 'reply' },
+  'auth.prove': { role: 'none', reply: 'reply' },
   'input.move': { role: g, reply: 'none' },
   'input.click': { role: o, reply: 'ack' },
   'input.down': { role: o, reply: 'ack' },
@@ -425,8 +432,11 @@ export const agentPayloads = {
     hostName: z.string(),
     os: osSchema,
     features: featuresSchema,
+    /** The laptop's fixed id (also announced over mDNS). Absent from agents before 1.1. */
+    agentId: z.string().nullish(),
   }),
   'auth.fail': obj({ reason: authFailReasonSchema }),
+  'auth.challenge': obj({ nonce: hex64 }),
   'media.state': obj({
     sessions: z.array(mediaSessionSchema),
     currentId: z.string().nullable(),

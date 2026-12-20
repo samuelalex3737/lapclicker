@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LapClicker talks to laptops on the local Wi-Fi over plain http/ws, the way the browser version
+  does: the laptop has no certificate. Android can't limit cleartext to address ranges, so it is
+  allowed here, and the app itself only ever opens such connections to private LAN addresses
+  (web/src/lib/laptopBook.ts, isLaptopHost). Ads and everything else use https.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

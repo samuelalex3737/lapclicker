@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from lapremote.config import Config
-from lapremote.core import Agent
-from lapremote.system.context import (
+from lapclicker.config import Config
+from lapclicker.core import Agent
+from lapclicker.system.context import (
     ContextService,
     ForegroundInfo,
     classify,

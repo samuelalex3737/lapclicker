@@ -1,4 +1,4 @@
-const HINTS_KEY = 'lapremote.hintsSeen'
+const HINTS_KEY = 'lapclicker.hintsSeen'
 
 /** Whether the gesture hints were already dismissed in this browser session. */
 export function hintsSeen(): boolean {

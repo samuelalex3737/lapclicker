@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { useEffect, useId, type ReactNode } from 'react'
 import { springs } from './motion.ts'
+import { sheetOpened } from './openSheets.ts'
 
 interface Props {
   open: boolean
@@ -13,6 +14,8 @@ interface Props {
 export function Sheet({ open, title, onClose, children }: Props) {
   const controls = useDragControls()
   const titleId = useId()
+
+  useEffect(() => (open ? sheetOpened() : undefined), [open])
 
   useEffect(() => {
     if (!open) return

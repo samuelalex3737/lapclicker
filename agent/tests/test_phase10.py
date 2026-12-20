@@ -58,7 +58,7 @@ def test_broken_devices_file_fails_closed(isolated_home: Path) -> None:
 def test_busy_port_gets_a_friendly_message() -> None:
     import socket  # noqa: PLC0415
 
-    from lapremote import __main__ as entry  # noqa: PLC0415
+    from lapclicker import __main__ as entry  # noqa: PLC0415
 
     with socket.socket() as held:
         held.bind(("0.0.0.0", 0))

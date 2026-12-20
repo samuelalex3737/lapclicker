@@ -1,31 +1,19 @@
 import { MotionConfig } from 'motion/react'
-import { useEffect } from 'react'
 import { PairScreen } from '../features/pairing/PairScreen.tsx'
 import { client, takePairCode, useConnection } from '../store/remote.ts'
 import { ToastHost } from '../ui/Toast.tsx'
+import { AndroidApp } from './AndroidApp.tsx'
 import { Shell } from './Shell.tsx'
 import { Splash } from './Splash.tsx'
+import { useReconnectOnWake } from './useReconnectOnWake.ts'
 
-const initialPairCode = takePairCode()
+const initialPairCode = __ANDROID__ ? null : takePairCode()
 
-export function App() {
+/** The page the laptop serves to phone browsers. */
+function BrowserApp() {
   const status = useConnection((s) => s.status)
   const session = useConnection((s) => s.session)
-
-  useEffect(() => {
-    if (initialPairCode !== null) client.pair(initialPairCode)
-    else client.start()
-    const wake = () => {
-      if (document.visibilityState === 'visible') client.reconnectNow()
-    }
-    window.addEventListener('online', wake)
-    document.addEventListener('visibilitychange', wake)
-    return () => {
-      window.removeEventListener('online', wake)
-      document.removeEventListener('visibilitychange', wake)
-      client.stop()
-    }
-  }, [])
+  useReconnectOnWake(initialPairCode)
 
   const pairing = status.kind === 'unpaired' || status.kind === 'pairing'
 
@@ -50,3 +38,6 @@ export function App() {
     </MotionConfig>
   )
 }
+
+/** One codebase, two builds: the Android app's root is dropped from the browser build. */
+export const App = __ANDROID__ ? AndroidApp : BrowserApp

@@ -9,7 +9,7 @@ Everything marked Tested was run on the development host: Windows 11 Home Single
 | Feature | Phase | Windows | macOS | Linux |
 |---|---|---|---|---|
 | Agent starts, `GET /api/health` | 0 | Tested | Implemented-untested | Implemented-untested |
-| Config load/save (`~/.lapremote/config.json`) | 0 | Tested | Implemented-untested | Implemented-untested |
+| Config load/save (`~/.lapclicker/config.json`) | 0 | Tested | Implemented-untested | Implemented-untested |
 | OS and media CLI detection | 0 | Tested | Implemented-untested | Implemented-untested |
 | Linux display server detection (X11 / Wayland) | 0 | n/a | n/a | Implemented-untested (unit tested with simulated environments) |
 | Recon script (displays, DPI scale) | 0 | Tested | Implemented-untested, scale shows "not detected" | Implemented-untested, scale shows "not detected" |
@@ -17,7 +17,7 @@ Everything marked Tested was run on the development host: Windows 11 Home Single
 | WebSocket server on 0.0.0.0, static Remote app | 1 | Tested | Implemented-untested | Implemented-untested |
 | Pairing QR + code in terminal, LAN IP choice | 1 | Tested (picked the Wi-Fi adapter) | Implemented-untested | Implemented-untested |
 | Pairing, resume, roles, revoke, rate limits, Origin check | 1 | Tested (pytest + real socket) | Implemented-untested | Implemented-untested |
-| mDNS `_lapremote._tcp` + `lapremote.local` | 1 | Tested (browsed with zeroconf on this host) | Implemented-untested | Implemented-untested |
+| mDNS `_lapclicker._tcp` + `lapclicker.local` | 1 | Tested (browsed with zeroconf on this host) | Implemented-untested | Implemented-untested |
 | JSON-lines log, 5 x 1MB rotation | 1 | Tested | Implemented-untested | Implemented-untested |
 | Remote: pair / resume / reconnect / devices screen | 1 | Tested in Playwright: iPhone 15 (WebKit), Pixel 8 (Chromium). Real phone: pending Sam's check | same | same |
 | Mouse move / click / drag / scroll / zoom (pynput) | 2 | Tested (real cursor moved 41px and back; DPI per-monitor, 1920x1080 physical) | Implemented-untested (needs Accessibility, detected with AXIsProcessTrusted) | Implemented-untested on X11. Unsupported on Wayland (reported with fix) |
@@ -38,6 +38,9 @@ Everything marked Tested was run on the development host: Windows 11 Home Single
 | Smart seek foreground check | 5 | Tested (Windows) | Implemented-untested (now uses the macOS reader) | Implemented-untested (X11) |
 | Now Playing (artwork glow, colour theme, scrubber, swipe, chips) | 5 | Tested in Playwright with a scripted agent; real sessions shown in Phase 4 screenshots | same | same |
 | Context banner, movie / music / slides modes, auto-switch | 5 | Tested in Playwright with a scripted agent; real focus switching pending Sam | same | same |
+| Android app: Bluetooth mode (phone as Bluetooth keyboard and mouse) | 13 | Tested: report descriptor, every key, typing, mouse and release unit-tested; the screens in Playwright with a stand-in for Bluetooth; native code compiled and linted. Real phone: Sam's Android phone paired and connected to this Windows 11 laptop on 2026-12-20 (app 1.2.1). Each control, reconnecting by itself and other phone models: not confirmed yet | Same phone code, untested | Same phone code, untested |
+| Android app: discovery, pairing by code, reconnect by id, proof login, encrypted storage, ads | 12 | Tested: unit tests, Playwright on the Android build with stand-ins for the native parts and AdMob, agent tests. Built into an APK on this laptop. On a real phone: pending Sam | n/a | n/a |
+| Mouse pointer drawn in the preview | 11 | Tested: drawn at the real pointer position in a real capture of this laptop; position maths and drawing unit-tested | Not drawn yet (no pointer reader) | Not drawn yet (no pointer reader) |
 | Screen preview (mss, JPEG, at most 2 frames in flight) | 6 | Tested: 7.75 fps at 8fps/480px, 108 KB/s, agent 16.8% of one core | Implemented-untested (needs Screen Recording permission) | Implemented-untested (X11; mss can't capture Wayland) |
 | Tap-to-click on the preview (absolute click per monitor) | 6 | Tested: 5/5 calibration targets, worst error 1.7 px (limit 10 px), one 1920x1080 monitor at 125% | Implemented-untested | Implemented-untested (X11) |
 | Multi-monitor picker | 6 | UI tested with a scripted two-monitor agent; offset maths unit-tested (negative and non-zero origins). Only one monitor exists on the dev laptop | same | same |
@@ -59,6 +62,8 @@ Everything marked Tested was run on the development host: Windows 11 Home Single
 | Tray icon (pystray) | 9 | Tested: menu actions in pytest, tray mode with a server thread in pytest (fake icon), and a real tray-mode run that served `/api/health`. Clicking the real menu: pending Sam | Implemented-untested (pystray darwin backend) | Implemented-untested (needs an AppIndicator or X11 tray; falls back to no tray without a desktop session) |
 | Start at login | 9, 11 | Tested: a Task Scheduler sign-in task (fake scheduler tests, plus a real create, read and delete of a scratch task). Turned on for real on this laptop and started through the task; it runs in the signed-in session. A real sign-in after a restart is pending Sam. (The Run key used before was skipped by Windows at a real sign-in, so it was replaced.) | Implemented-untested (LaunchAgent plist, contents unit-tested) | Implemented-untested (XDG autostart entry, contents unit-tested) |
 | First-run guide | 9 | Tested: tray mode opens the dashboard when no phone is paired (pytest); guide shown while there are no devices | same | same |
+| Windows setup file (Inno Setup) | 13 | Built, and its script checked by tests. **Blocked by Smart App Control on this laptop because it isn't signed**, so installing, updating and uninstalling have not been run. The unsigned packaged program built on 2026-12-20 is blocked too | n/a | n/a |
+| Microsoft Store package (MSIX) | 13 | Builds and is accepted by Microsoft's makeappx; manifest and start at sign-in logic unit-tested. Not installed or run as a Store app yet: needs a private Store submission | n/a | n/a |
 | Packaged app (PyInstaller one-folder, windowed) | 9 | Tested: built, started from a throwaway home, served the remote and the dashboard, every feature reported ready, 500 pings p50 1.35 ms (localhost). Unsigned | Implemented-untested (`build_agent.py` has the options) | Implemented-untested |
 | Idle cost: no polling while no phone is connected | 10 | Tested: 0.7% of one core with no phone (was 4.0%), 4.8% with a phone connected, 97 MB | Implemented-untested | Implemented-untested |
 | Friendly errors: busy port, broken devices file (fails closed) | 10 | Tested (pytest) | same | same |

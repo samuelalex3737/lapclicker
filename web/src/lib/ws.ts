@@ -3,6 +3,7 @@
  * acks, a small offline queue for non-input commands, and latency pings.
  */
 import type { CredentialStore } from './credentials.ts'
+import { authProof } from './proof.ts'
 import {
   type AgentMessage,
   type AgentPayload,
@@ -19,6 +20,8 @@ export const BACKOFF_MAX_MS = 5000
 export const PING_INTERVAL_MS = 2000
 export const REQUEST_TIMEOUT_MS = 5000
 export const MAX_QUEUE = 50
+/** How long to wait for auth.challenge before using auth.resume (agents before 1.1 send none). */
+export const CHALLENGE_WAIT_MS = 1500
 const CLOSE_REVOKED = 4003
 
 export interface SocketLike {
@@ -66,6 +69,8 @@ export interface Session {
   hostName: string
   os: 'windows' | 'macos' | 'linux'
   features: Features
+  /** The laptop's fixed id; null from agents before 1.1. */
+  agentId: string | null
 }
 
 export interface Snapshot {
@@ -75,13 +80,16 @@ export interface Snapshot {
 }
 
 export interface ClientOptions {
-  url: string
+  /** Where the agent's socket is. A function for the Android app, whose laptop can change. */
+  url: string | (() => string)
   store: CredentialStore
   createSocket: SocketFactory
   deviceName: string
   platform: string
   timers?: Timers
   now?: () => number
+  /** Web Crypto for auth.prove; null (plain-http pages) means auth.resume. */
+  subtle?: SubtleCrypto | null
 }
 
 export class RequestError extends Error {
@@ -118,6 +126,9 @@ interface Pending {
 
 type Handler<T extends AgentType> = (payload: AgentPayload<T>) => void
 
+/** Where trackpad and key messages go: the laptop program, or Bluetooth mode (lib/hid.ts). */
+export type InputTarget = Pick<RemoteClient, 'send'>
+
 export class RemoteClient {
   private readonly opts: ClientOptions
   private readonly timers: Timers
@@ -133,6 +144,7 @@ export class RemoteClient {
   private seq = 0
   private pairCode: string | null = null
   private retryTimer: unknown = null
+  private challengeTimer: unknown = null
   private pingTimer: unknown = null
   private stopped = false
   private authed = false
@@ -195,6 +207,21 @@ export class RemoteClient {
     this.open()
   }
 
+  /**
+   * Drop the current socket and connect again now, to wherever `url` points: the Android app
+   * switched laptops, cancelled a pairing, or found its laptop at a new address.
+   */
+  restart(): void {
+    this.clearRetry()
+    this.closeSocket()
+    this.pairCode = null
+    this.queue = []
+    this.attempt = 0
+    this.authed = false
+    this.update({ session: null, latencyMs: null })
+    this.start()
+  }
+
   /** Reconnect right away (for example when the phone comes back online or is unlocked). */
   reconnectNow(): void {
     if (this.stopped || this.snapshot.status.kind !== 'offline') return
@@ -221,7 +248,8 @@ export class RemoteClient {
     if (this.snapshot.status.kind !== 'pairing') {
       this.update({ status: { kind: 'connecting', attempt: this.attempt } })
     }
-    const socket = this.opts.createSocket(this.opts.url)
+    const url = typeof this.opts.url === 'string' ? this.opts.url : this.opts.url()
+    const socket = this.opts.createSocket(url)
     this.socket = socket
     socket.onopen = () => {
       if (socket === this.socket) this.authenticate()
@@ -250,15 +278,50 @@ export class RemoteClient {
         platform: this.opts.platform,
       })
     } else if (creds !== null) {
-      this.raw('auth.resume', creds)
+      // Wait for the laptop's challenge so the token needn't be sent again. Laptops before
+      // 1.1 send none: after a short wait, resume the old way.
+      this.clearChallenge()
+      this.challengeTimer = this.timers.setTimeout(() => {
+        this.challengeTimer = null
+        if (!this.authed) this.raw('auth.resume', creds)
+      }, CHALLENGE_WAIT_MS)
     } else {
       this.forget(null)
     }
   }
 
+  private clearChallenge(): void {
+    if (this.challengeTimer !== null) {
+      this.timers.clearTimeout(this.challengeTimer)
+      this.challengeTimer = null
+    }
+  }
+
+  private challenged(nonce: string): void {
+    if (this.challengeTimer === null) return // pairing, or already answered
+    this.clearChallenge()
+    const creds = this.opts.store.load()
+    if (creds === null) return
+    const subtle = this.opts.subtle ?? null
+    if (subtle === null) {
+      this.raw('auth.resume', creds)
+      return
+    }
+    const socket = this.socket
+    authProof(creds.token, nonce, subtle).then(
+      (proof) => {
+        if (socket === this.socket) this.raw('auth.prove', { deviceId: creds.deviceId, proof })
+      },
+      () => {
+        if (socket === this.socket) this.raw('auth.resume', creds)
+      },
+    )
+  }
+
   private closeSocket(): void {
     const socket = this.socket
     this.socket = null
+    this.clearChallenge()
     this.stopPing()
     this.failPending('Disconnected')
     if (socket !== null) {
@@ -277,6 +340,7 @@ export class RemoteClient {
   private closed(code: number): void {
     const wasAuthed = this.authed
     this.socket = null
+    this.clearChallenge()
     this.authed = false
     this.stopPing()
     this.failPending('Disconnected')
@@ -320,6 +384,9 @@ export class RemoteClient {
       case 'auth.fail':
         this.authFailed(message.payload.reason)
         break
+      case 'auth.challenge':
+        this.challenged(message.payload.nonce)
+        break
       case 'pong':
         this.update({ latencyMs: Math.max(0, Math.round(this.now() - message.payload.t)) })
         break
@@ -348,6 +415,7 @@ export class RemoteClient {
         hostName: payload.hostName,
         os: payload.os,
         features: payload.features,
+        agentId: payload.agentId ?? null,
       },
     })
     const queued = this.queue

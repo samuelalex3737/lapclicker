@@ -1,5 +1,5 @@
 /**
- * Seeds an isolated LAPREMOTE_HOME with one paired device so e2e tests can
+ * Seeds an isolated LAPCLICKER_HOME with one paired device so e2e tests can
  * resume a session without knowing the live pairing code.
  */
 import { createHash } from 'node:crypto'
@@ -13,10 +13,10 @@ export const E2E_DEVICE_NAME = 'E2E phone'
 
 /** One temp home per Playwright run, shared with workers through the environment. */
 export function e2eHome(): string {
-  const existing = process.env.LAPREMOTE_E2E_HOME
+  const existing = process.env.LAPCLICKER_E2E_HOME
   if (existing !== undefined && existing !== '') return existing
-  const home = mkdtempSync(join(tmpdir(), 'lapremote-e2e-'))
-  process.env.LAPREMOTE_E2E_HOME = home
+  const home = mkdtempSync(join(tmpdir(), 'lapclicker-e2e-'))
+  process.env.LAPCLICKER_E2E_HOME = home
   return home
 }
 

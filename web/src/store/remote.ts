@@ -3,19 +3,26 @@
  * state for React. Agent toasts and failed requests surface as toasts.
  */
 import { create } from 'zustand'
+import { ads } from '../ads/ads.ts'
 import type { ContextInfo } from '../lib/adaptive.ts'
-import { localCredentialStore } from '../lib/credentials.ts'
+import { localCredentialStore, type CredentialStore } from '../lib/credentials.ts'
 import { detectDevice, socketUrl } from '../lib/device.ts'
+import { pageCrypto } from '../lib/proof.ts'
 import { MediaStore, type MediaSnapshot } from '../lib/mediaStore.ts'
 import type { AgentPayload, Layout, Scene, Shortcut } from '../lib/protocol.ts'
 import { RemoteClient, type Snapshot, type SocketLike } from '../lib/ws.ts'
+import { book, usePicker } from './laptops.ts'
 import { useUi } from './ui.ts'
 
 const identity = detectDevice(navigator.userAgent, navigator.maxTouchPoints)
 
+// The browser page talks to the laptop that served it; the Android app to the laptop it has
+// chosen from its saved ones (store/laptops.ts), wherever that laptop is on the network now.
+const browserStore = localCredentialStore()
+
 export const client = new RemoteClient({
-  url: socketUrl(window.location),
-  store: localCredentialStore(),
+  url: __ANDROID__ ? () => book.socketUrl() : socketUrl(window.location),
+  store: __ANDROID__ ? book.credentialStore() : browserStore,
   createSocket: (url) => {
     const socket = new WebSocket(url)
     // Preview frames arrive as binary messages.
@@ -25,9 +32,26 @@ export const client = new RemoteClient({
   },
   deviceName: identity.name,
   platform: identity.platform,
+  subtle: pageCrypto(),
 })
 
 export const mediaStore = new MediaStore(client)
+
+if (__ANDROID__) {
+  // A new pairing (or a laptop typed in by address) is saved under the laptop's fixed id.
+  client.on('auth.ok', (p) => {
+    usePicker.setState({ open: false })
+    if (p.token != null) {
+      book.paired(p.agentId ?? null, p.hostName, { deviceId: p.deviceId, token: p.token })
+      void ads.afterPairing()
+    }
+  })
+}
+
+/** Where files go (POST /api/upload) and the credentials to send with them. */
+export function uploadTarget(): { base: string; store: CredentialStore } {
+  return __ANDROID__ ? { base: book.apiBase(), store: book.credentialStore() } : { base: '', store: browserStore }
+}
 
 export const useConnection = create<Snapshot>(() => client.getSnapshot())
 client.subscribe(() => {
@@ -54,7 +78,7 @@ export interface LaptopExtras {
 }
 export const useExtras = create<LaptopExtras>(() => ({ shortcuts: null, scenes: null, timer: null, brightness: null }))
 
-/** Per-app button layouts and other LapRemote laptops on the network, as pushed by the agent. */
+/** Per-app button layouts and other LapClicker laptops on the network, as pushed by the agent. */
 export const useLayouts = create<{ layouts: Layout[] | null }>(() => ({ layouts: null }))
 client.on('layouts.state', (p) => {
   useLayouts.setState({ layouts: p.layouts })

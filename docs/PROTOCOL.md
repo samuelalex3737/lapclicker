@@ -1,7 +1,7 @@
-# LapRemote protocol
+# LapClicker protocol
 
 This is the contract between the phone (Remote) and the laptop (Agent).
-`agent/lapremote/protocol.py` (pydantic) is the source of truth, and
+`agent/lapclicker/protocol.py` (pydantic) is the source of truth, and
 `web/src/lib/protocol.ts` (zod) must mirror it exactly. A test parses the
 [canonical message list](#canonical-message-list) below and fails if either side is missing a type.
 
@@ -135,9 +135,9 @@ Sam approved these on 2026-11-19. They extend the contract above and are part of
 - **`GET /api/health`** -> `{"ok": true, "version": "<semver>", "uptime": <seconds>}`. It needs no
   authentication, so it returns nothing else: no hostname, OS, devices or session details.
 - **`POST /api/upload`** (approved 2026-11-20): an owner phone sends one file as the raw request
-  body. Headers: `X-LapRemote-Device: <deviceId>`, `Authorization: Bearer <token>`,
-  `X-LapRemote-Filename: <percent-encoded name>`, and an `Origin` matching the agent like the
-  socket. The file is saved to `~/Downloads/LapRemote/` under a cleaned name (never overwriting,
+  body. Headers: `X-LapClicker-Device: <deviceId>`, `Authorization: Bearer <token>`,
+  `X-LapClicker-Filename: <percent-encoded name>`, and an `Origin` matching the agent like the
+  socket. The file is saved to `~/Downloads/LapClicker/` under a cleaned name (never overwriting,
   never opened or run). Limit 100 MB. Answers `{"ok": true, "name", "size"}` or
   `{"ok": false, "error"}` with 400 (bad name or size), 401 (bad token), 403 (guest or origin),
   413 (too big) or 429 (another upload from this phone still running).
@@ -160,7 +160,7 @@ Pushed by the agent:
 
 - **`layouts.state`** `{layouts: Layout[]}` on connect and after every change.
 - **`peers.state`** `{peers: [{peerId, name, url, online, mac, lastSeenAt}]}` to owners on connect
-  and when another LapRemote laptop appears on or leaves the network (found with mDNS).
+  and when another LapClicker laptop appears on or leaves the network (found with mDNS).
   Offline laptops stay listed with their `mac` so they can be woken.
 - **`clipboard.state`** is also pushed to owners when the person sends the laptop clipboard to
   the phone from the tray or the dashboard.
@@ -179,6 +179,28 @@ Shapes:
   `{type: "volume", delta}` or `{type: "launch", shortcutId}`. The phone runs a button by sending
   the matching existing message (`key.press`, `media.*`, `media.seek`, `volume.step`,
   `launch.open`), so the same checks apply.
+
+## Additions for the Android app (approved 2026-11-30)
+
+Additions only: the browser version keeps working with the messages above.
+
+- **`auth.challenge`** `{nonce}` (agent to phone): sent once, as the first message on every
+  socket. `nonce` is 64 lowercase hex characters (32 random bytes), valid for one `auth.prove`
+  on that socket only.
+- **`auth.prove`** `{deviceId, proof}` (phone to agent, before auth, reply `auth.ok` or
+  `auth.fail`): reconnect without sending the token again.
+  `proof = hex(HMAC-SHA256(key = SHA-256(token), msg = nonce))`, where the key is the raw
+  32-byte digest of the token's UTF-8 bytes and the message is the nonce string's UTF-8 bytes.
+  The agent stores exactly `SHA-256(token)`, so it can check the proof without the token. One
+  try per socket: a wrong proof or a second try gets `auth.fail {reason: "bad_token"}`.
+  A phone that gets no `auth.challenge` (an agent before 1.1), or cannot compute HMACs (a
+  browser page on plain http has no Web Crypto), uses `auth.resume` as before.
+- **`auth.ok`** gains `agentId`: this laptop's fixed id, the same `id` it announces over mDNS.
+  The app remembers laptops by it, so a new network address doesn't mean pairing again.
+- **App origin.** The socket and `POST /api/upload` also accept `Origin: http://localhost`, the
+  page the Android app serves its bundled copy of the phone app from. `OPTIONS /api/upload`
+  answers the CORS preflight for that origin only (no cookies are involved). Every message
+  still needs a pairing code, a token or a proof.
 
 ## Clarifications
 
@@ -253,11 +275,12 @@ These do not change the contract. They pin down how the contract is read.
 Machine-readable list of every message type, one per line. The sync tests on both sides parse the
 two fenced blocks below. They also compare each side's payload schemas with
 `shared/protocol.schema.json`, which is generated from `protocol.py` with
-`uv run python -m lapremote.protocol --write`.
+`uv run python -m lapclicker.protocol --write`.
 
 ```text client-to-agent
 auth.pair
 auth.resume
+auth.prove
 input.move
 input.click
 input.down
@@ -312,6 +335,7 @@ wol.wake
 ack
 auth.ok
 auth.fail
+auth.challenge
 media.state
 media.artwork
 context.state
@@ -343,3 +367,5 @@ peers.state
 | 2026-11-19 | Phase 3: clarifications 9 (timestamps in ms) and 10 (media state). No contract change. |
 | 2026-11-19 | Phase 8: clarification 11 (AI plans). No contract change. |
 | 2026-11-20 | Approved additions after v1.0.0: clipboard, links, file upload, installed apps, layouts, laptops on the network, Wake-on-LAN, shortcut icons. |
+| 2026-11-30 | Approved additions for the Android app: `auth.challenge`, `auth.prove`, `auth.ok.agentId`, the app origin. |
+| 2026-12-20 | Approved rename to LapClicker: the mDNS service is `_lapclicker._tcp` and the upload and dashboard headers are `X-LapClicker-*`. Messages are unchanged. |

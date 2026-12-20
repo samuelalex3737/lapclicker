@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from lapremote.config import Config
-from lapremote.core import Agent
-from lapremote.input.keyboard import Keyboard
-from lapremote.media.keys_fallback import MediaKeys
-from lapremote.system.volume import VolumeService
+from lapclicker.config import Config
+from lapclicker.core import Agent
+from lapclicker.input.keyboard import Keyboard
+from lapclicker.media.keys_fallback import MediaKeys
+from lapclicker.system.volume import VolumeService
 
 from .fakes import FakeVolume
 from .test_input import Recorder

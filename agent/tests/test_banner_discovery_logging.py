@@ -5,9 +5,9 @@ import logging
 import socket
 from pathlib import Path
 
-from lapremote.banner import pairing_url, qr_ascii, render_banner
-from lapremote.discovery import HOST_NAME, SERVICE_TYPE, build_service_info
-from lapremote.logging_setup import BACKUP_COUNT, MAX_BYTES, get_logger, log_event, setup_logging
+from lapclicker.banner import pairing_url, qr_ascii, render_banner
+from lapclicker.discovery import HOST_NAME, SERVICE_TYPE, build_service_info
+from lapclicker.logging_setup import BACKUP_COUNT, MAX_BYTES, get_logger, log_event, setup_logging
 
 
 def test_pairing_url() -> None:
@@ -45,30 +45,30 @@ def test_service_info() -> None:
     assert info.server == HOST_NAME
     assert info.port == 7777
     assert info.addresses == [socket.inet_aton("192.168.1.20")]
-    assert info.name == f"LapRemote on MY-LAPTOP.{SERVICE_TYPE}"
+    assert info.name == f"LapClicker on MY-LAPTOP.{SERVICE_TYPE}"
 
 
 def test_service_info_sanitises_instance_name() -> None:
     info = build_service_info("10.0.0.2", 7777, "evil.name\x00._tcp")
-    assert info.name == f"LapRemote on evilnametcp.{SERVICE_TYPE}"
+    assert info.name == f"LapClicker on evilnametcp.{SERVICE_TYPE}"
 
 
 def test_json_lines_log(tmp_path: Path) -> None:
     path = setup_logging(tmp_path / "logs", console=False)
     log_event(get_logger("test"), "hello", answer=42)
-    for handler in logging.getLogger("lapremote").handlers:
+    for handler in logging.getLogger("lapclicker").handlers:
         handler.flush()
     entry = json.loads(path.read_text(encoding="utf-8").strip().splitlines()[-1])
     assert entry["event"] == "hello"
     assert entry["answer"] == 42
     assert entry["level"] == "info"
-    assert entry["logger"] == "lapremote.test"
+    assert entry["logger"] == "lapclicker.test"
 
 
 def test_rotation_settings(tmp_path: Path) -> None:
     setup_logging(tmp_path / "logs", console=False)
     handlers = [
-        h for h in logging.getLogger("lapremote").handlers if isinstance(h, logging.FileHandler)
+        h for h in logging.getLogger("lapclicker").handlers if isinstance(h, logging.FileHandler)
     ]
     assert len(handlers) == 1
     rotating = handlers[0]
@@ -81,7 +81,7 @@ def test_setup_is_idempotent(tmp_path: Path) -> None:
     setup_logging(tmp_path / "b", console=True)
     ours = [
         h
-        for h in logging.getLogger("lapremote").handlers
-        if getattr(h, "_lapremote_handler", False)
+        for h in logging.getLogger("lapclicker").handlers
+        if getattr(h, "_lapclicker_handler", False)
     ]
     assert len(ours) == 2

@@ -2,7 +2,7 @@
  * Send one file to the laptop over POST /api/upload, with progress.
  * The device id and token go in headers (never the URL), like the socket's auth.
  */
-import { localCredentialStore } from './credentials.ts'
+import { localCredentialStore, type CredentialStore } from './credentials.ts'
 
 export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 
@@ -12,17 +12,22 @@ export interface UploadResult {
   error?: string
 }
 
-export function uploadFile(file: File, onProgress: (fraction: number) => void): Promise<UploadResult> {
-  const credentials = localCredentialStore().load()
+/** `target.base` is '' for the page the laptop serves, or the laptop's address in the Android app. */
+export function uploadFile(
+  file: File,
+  onProgress: (fraction: number) => void,
+  target: { base: string; store: CredentialStore } = { base: '', store: localCredentialStore() },
+): Promise<UploadResult> {
+  const credentials = target.store.load()
   if (credentials === null) return Promise.resolve({ ok: false, error: 'Pair this phone first.' })
   if (file.size === 0) return Promise.resolve({ ok: false, error: 'That file is empty.' })
   if (file.size > MAX_UPLOAD_BYTES) return Promise.resolve({ ok: false, error: 'Files can be up to 100 MB.' })
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', '/api/upload')
-    xhr.setRequestHeader('X-LapRemote-Device', credentials.deviceId)
+    xhr.open('POST', `${target.base}/api/upload`)
+    xhr.setRequestHeader('X-LapClicker-Device', credentials.deviceId)
     xhr.setRequestHeader('Authorization', `Bearer ${credentials.token}`)
-    xhr.setRequestHeader('X-LapRemote-Filename', encodeURIComponent(file.name))
+    xhr.setRequestHeader('X-LapClicker-Filename', encodeURIComponent(file.name))
     xhr.setRequestHeader('Content-Type', 'application/octet-stream')
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total)

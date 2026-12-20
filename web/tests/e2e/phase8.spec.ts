@@ -27,7 +27,7 @@ async function start(page: Page, opts: { ai?: boolean; insecure?: boolean } = {}
 
 async function openAi(page: Page) {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'More' }).click()
-  await page.getByRole('button', { name: /^Ask LapRemote/ }).click()
+  await page.getByRole('button', { name: /^Ask LapClicker/ }).click()
 }
 
 test('ai: shows the laptop reason when the model is not ready', async ({ page }) => {
@@ -87,7 +87,7 @@ test('secure page: mic button and air mouse are offered', async ({ page, context
     })
   }
   await page.addInitScript(() => {
-    localStorage.setItem('lapremote.trackpad.v1', JSON.stringify({ airMouse: true }))
+    localStorage.setItem('lapclicker.trackpad.v1', JSON.stringify({ airMouse: true }))
   })
   const agent = await start(page)
   await openAi(page)
@@ -127,7 +127,7 @@ test('secure page: mic button and air mouse are offered', async ({ page, context
 
 test('plain http: no mic, and the air mouse explains how to get HTTPS', async ({ page }, testInfo) => {
   await page.addInitScript(() => {
-    localStorage.setItem('lapremote.trackpad.v1', JSON.stringify({ airMouse: true }))
+    localStorage.setItem('lapclicker.trackpad.v1', JSON.stringify({ airMouse: true }))
   })
   await start(page, { insecure: true })
   await openAi(page)

@@ -1,0 +1,202 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+
+@custom-variant dark (&:where([data-theme='dark'] *));
+
+@theme {
+  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-wash: var(--wash);
+}
+
+/* Indigo from the app's icon, on a paper that leans the same way. */
+:root {
+  color-scheme: light;
+  --page: #f5f5fb;
+  --card: #ffffff;
+  --ink: #16172e;
+  --soft: #50526f;
+  --line: #dcdded;
+  --accent: #4550dd;
+  --on-accent: #ffffff;
+  --wash: #e8e9fb;
+  --device: #23253f;
+  --device-edge: #3a3d60;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0c0d1a;
+  --card: #15172a;
+  --ink: #eff0ff;
+  --soft: #a9abcb;
+  --line: #2a2d4a;
+  --accent: #98a1ff;
+  --on-accent: #0c0d1a;
+  --wash: #1d2040;
+  --device: #24274a;
+  --device-edge: #434876;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+:where(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- the demo */
+
+/* Everything inside is sized from the demo's own width (cqw), so it is one drawing at any size. */
+.demo {
+  container-type: inline-size;
+}
+
+.film .drift {
+  animation: drift 26s linear infinite;
+}
+.film .drift-slow {
+  animation: drift 48s linear infinite;
+}
+.film[data-playing='false'] .drift,
+.film[data-playing='false'] .drift-slow {
+  animation-play-state: paused;
+}
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.volume {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.volume::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(to right, #fff var(--level), rgb(255 255 255 / 0.22) var(--level));
+}
+.volume::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+}
+.volume::-moz-range-track {
+  height: 8px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.22);
+}
+.volume::-moz-range-progress {
+  height: 8px;
+  border-radius: 8px;
+  background: #fff;
+}
+.volume::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ---------------------------------------------------------------- the privacy page */
+
+.prose h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 700;
+  margin: 0 0 1.5rem;
+}
+.prose h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
+  margin: 2.5rem 0 0.75rem;
+}
+.prose p,
+.prose li {
+  color: var(--soft);
+  max-width: 68ch;
+}
+.prose p {
+  margin: 0 0 1rem;
+}
+.prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0 0 1rem;
+}
+.prose li {
+  margin-bottom: 0.5rem;
+}
+.prose strong {
+  color: var(--ink);
+}
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.prose code {
+  font-size: 0.9em;
+  background: var(--wash);
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
+}
+.prose blockquote {
+  margin: 0 0 2rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: 16px;
+  background: var(--wash);
+}
+.prose blockquote p {
+  margin: 0;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .film .drift,
+  .film .drift-slow {
+    animation: none;
+  }
+}

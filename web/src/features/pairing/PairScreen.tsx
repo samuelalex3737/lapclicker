@@ -15,9 +15,21 @@ interface Props {
   error: PairError | null
   busy: boolean
   onPair: (code: string) => void
+  /** The Android app names the laptop it is pairing with. */
+  title?: string
+  hint?: string
+  /** Shown as a Back button (the Android app's laptop list). */
+  onCancel?: () => void
 }
 
-export function PairScreen({ error, busy, onPair }: Props) {
+export function PairScreen({
+  error,
+  busy,
+  onPair,
+  title = 'Pair with your laptop',
+  hint = 'Scan the QR code shown on your laptop, or type the 6-digit code.',
+  onCancel,
+}: Props) {
   const [code, setCode] = useState('')
   const ready = /^\d{6}$/.test(code) && !busy
 
@@ -30,10 +42,8 @@ export function PairScreen({ error, busy, onPair }: Props) {
     <form onSubmit={submit} className="flex w-full flex-col gap-6 text-center" noValidate>
       <div className="flex flex-col items-center gap-4">
         <Logo size={72} />
-        <h1 className="text-3xl font-semibold tracking-tight">Pair with your laptop</h1>
-        <p className="text-base text-[var(--color-text-secondary)]">
-          Scan the QR code shown on your laptop, or type the 6-digit code.
-        </p>
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <p className="text-base text-[var(--color-text-secondary)]">{hint}</p>
       </div>
       <label className="flex flex-col gap-2 text-left">
         <span className="text-sm font-medium text-[var(--color-text-secondary)]">Pairing code</span>
@@ -60,6 +70,11 @@ export function PairScreen({ error, busy, onPair }: Props) {
       <Button type="submit" variant="primary" size="lg" disabled={!ready}>
         {busy ? 'Pairing...' : 'Pair'}
       </Button>
+      {onCancel !== undefined && (
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          Back
+        </Button>
+      )}
     </form>
   )
 }

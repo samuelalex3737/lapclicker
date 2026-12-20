@@ -2,15 +2,15 @@
 
 1. Seed a throwaway agent home with a measurement device, then start the agent with it:
        uv run --project agent python scripts/measure.py seed C:/tmp/lr-measure
-       set LAPREMOTE_HOME=C:/tmp/lr-measure
-       uv run --project agent python -m lapremote --port 7795
+       set LAPCLICKER_HOME=C:/tmp/lr-measure
+       uv run --project agent python -m lapclicker --port 7795
 2. Measure:
        uv run --project agent python scripts/measure.py preview --home C:/tmp/lr-measure --port 7795
        uv run --project agent python scripts/measure.py ping --home C:/tmp/lr-measure --port 7795
        uv run --project agent python scripts/measure.py idle --port 7795 [--home C:/tmp/lr-measure]
        uv run --project agent python scripts/measure.py moves --home C:/tmp/lr-measure --port 7795
 
-Never point this at your real ~/.lapremote: `seed` refuses to touch an existing devices.json.
+Never point this at your real ~/.lapclicker: `seed` refuses to touch an existing devices.json.
 """
 
 from __future__ import annotations
@@ -204,7 +204,7 @@ def measure_moves(port: int, home: Path, rate: int, seconds: float) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Measure a running LapRemote agent")
+    parser = argparse.ArgumentParser(description="Measure a running LapClicker agent")
     sub = parser.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("seed")
     s.add_argument("home", type=Path)

@@ -7,12 +7,12 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from lapremote.input.keyboard import Keyboard, UnsupportedKeyError
-from lapremote.input.mouse import Mouse
-from lapremote.input.service import InputDevices, detect_input_devices
-from lapremote.protocol import Button
-from lapremote.system.dpi import enable_dpi_awareness
-from lapremote.system.permissions import (
+from lapclicker.input.keyboard import Keyboard, UnsupportedKeyError
+from lapclicker.input.mouse import Mouse
+from lapclicker.input.service import InputDevices, detect_input_devices
+from lapclicker.protocol import Button
+from lapclicker.system.dpi import enable_dpi_awareness
+from lapclicker.system.permissions import (
     MAC_ACCESSIBILITY_HELP,
     WAYLAND_HELP,
     InputPermission,

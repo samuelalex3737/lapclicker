@@ -1,6 +1,6 @@
-# LapRemote architecture
+# LapClicker architecture
 
-LapRemote has two parts that talk over the local Wi-Fi, with no internet and no cloud:
+LapClicker has two parts that talk over the local Wi-Fi, with no internet and no cloud:
 
 - **Agent** - a Python 3.12 process on the laptop (FastAPI + uvicorn). It serves the Remote web app,
   holds the single `/ws` WebSocket, and drives the OS (input, media, volume, screen capture).
@@ -58,7 +58,7 @@ flowchart LR
   arbitrary path.
 - The AI layer can only produce actions from the same allowlist. Its output is validated like any
   other client message before it reaches the router.
-- Device tokens are stored as SHA-256 hashes in `~/.lapremote/devices.json`.
+- Device tokens are stored as SHA-256 hashes in `~/.lapclicker/devices.json`.
 
 ## Development view
 
@@ -66,56 +66,61 @@ flowchart LR
 flowchart LR
   B[Browser / phone] -->|:5173| V[Vite dev server<br/>HMR]
   V -->|proxy /api, /ws| A[Agent :7777<br/>uvicorn --reload]
-  V -. vite build .-> S[agent/lapremote/static]
+  V -. vite build .-> S[agent/lapclicker/static]
   A -->|serves in production| S
 ```
 
 - `scripts/dev.py` starts both processes and stops both on Ctrl+C.
-- In production the Agent serves the built app from `agent/lapremote/static/` (git-ignored, built
+- In production the Agent serves the built app from `agent/lapclicker/static/` (git-ignored, built
   by `vite build`), so the phone only ever talks to one host and port.
 
 ## Code layout
 
 | Path | Purpose |
 |---|---|
-| `agent/lapremote/` | Agent package (`python -m lapremote`) |
-| `agent/lapremote/config.py` | `~/.lapremote/config.json` load/save with validated defaults |
-| `agent/lapremote/server.py` | FastAPI app: `/ws`, static Remote app, `/api/health`, Origin check, auth timeout |
-| `agent/lapremote/protocol.py` | Every message model, roles, reply rules, schema export |
-| `agent/lapremote/router.py` | Envelope parsing, auth and role checks, validation, rate limits, dispatch, command log |
-| `agent/lapremote/core.py` | Agent state and core handlers (auth, ping, devices) |
-| `agent/lapremote/connection.py` | One phone connection and the hub of all connections |
-| `agent/lapremote/security/` | Pairing codes, device store (token hashes), rate limiters |
-| `agent/lapremote/discovery.py` | mDNS advertisement |
-| `agent/lapremote/banner.py` | Terminal QR banner |
-| `agent/lapremote/logging_setup.py` | JSON-lines log with rotation |
-| `agent/lapremote/system/platform_info.py` | OS detection and external tool checks |
-| `agent/lapremote/system/network.py` | LAN IP selection |
-| `agent/lapremote/system/{dpi,permissions,context,volume,brightness,power}.py` | DPI awareness, input permission checks, foreground app and site, volume, brightness, power actions |
-| `agent/lapremote/input/` | Mouse and keyboard (pynput), dry-run backend, absolute click mapping, input handlers |
-| `agent/lapremote/media/` | Media sessions per OS (GSMTC, media-control, playerctl), media keys fallback, smart seek, `media.state` push |
-| `agent/lapremote/preview/` | Screen capture (mss), JPEG frames with flow control, calibration page |
-| `agent/lapremote/shortcuts.py`, `scenes.py`, `timer.py` | Launcher, scenes, sleep timer |
-| `agent/lapremote/actions.py` | One facade for actions run by scenes, the timer and the AI |
-| `agent/lapremote/ai/` | Chat providers (Ollama, Groq, Gemini), the planner (prompt, validation, retry) and the AI service (plan, confirm, run) |
-| `agent/lapremote/desktop.py`, `desktop_page.py`, `assets/dashboard.html` | Localhost-only `/desktop` dashboard and its JSON API |
-| `agent/lapremote/tray.py` | Tray icon and menu (pystray); tray mode runs the server in a thread |
-| `agent/lapremote/netwatch.py` | Remembers and watches the Wi-Fi address; on a change the QR code, banner and mDNS follow, and the tray opens the pairing code |
-| `agent/lapremote/autostart.py` | Start at login on Windows, macOS and Linux |
+| `agent/lapclicker/` | Agent package (`python -m lapclicker`) |
+| `agent/lapclicker/config.py` | `~/.lapclicker/config.json` load/save with validated defaults |
+| `agent/lapclicker/server.py` | FastAPI app: `/ws`, static Remote app, `/api/health`, Origin check, auth timeout |
+| `agent/lapclicker/protocol.py` | Every message model, roles, reply rules, schema export |
+| `agent/lapclicker/router.py` | Envelope parsing, auth and role checks, validation, rate limits, dispatch, command log |
+| `agent/lapclicker/core.py` | Agent state and core handlers (auth, ping, devices) |
+| `agent/lapclicker/connection.py` | One phone connection and the hub of all connections |
+| `agent/lapclicker/security/` | Pairing codes, device store (token hashes), rate limiters |
+| `agent/lapclicker/discovery.py` | mDNS advertisement |
+| `agent/lapclicker/banner.py` | Terminal QR banner |
+| `agent/lapclicker/logging_setup.py` | JSON-lines log with rotation |
+| `agent/lapclicker/system/platform_info.py` | OS detection and external tool checks |
+| `agent/lapclicker/system/network.py` | LAN IP selection |
+| `agent/lapclicker/system/{dpi,permissions,context,volume,brightness,power}.py` | DPI awareness, input permission checks, foreground app and site, volume, brightness, power actions |
+| `agent/lapclicker/input/` | Mouse and keyboard (pynput), dry-run backend, absolute click mapping, input handlers |
+| `agent/lapclicker/media/` | Media sessions per OS (GSMTC, media-control, playerctl), media keys fallback, smart seek, `media.state` push |
+| `agent/lapclicker/preview/` | Screen capture (mss), JPEG frames with flow control, calibration page |
+| `agent/lapclicker/shortcuts.py`, `scenes.py`, `timer.py` | Launcher, scenes, sleep timer |
+| `agent/lapclicker/actions.py` | One facade for actions run by scenes, the timer and the AI |
+| `agent/lapclicker/ai/` | Chat providers (Ollama, Groq, Gemini), the planner (prompt, validation, retry) and the AI service (plan, confirm, run) |
+| `agent/lapclicker/desktop.py`, `desktop_page.py`, `assets/dashboard.html` | Localhost-only `/desktop` dashboard and its JSON API |
+| `agent/lapclicker/tray.py` | Tray icon and menu (pystray); tray mode runs the server in a thread |
+| `agent/lapclicker/netwatch.py` | Remembers and watches the Wi-Fi address; on a change the QR code, banner and mDNS follow, and the tray opens the pairing code |
+| `agent/lapclicker/autostart.py` | Start at login on Windows, macOS and Linux |
+| `agent/packaging/installer.iss`, `scripts/build_installer.py` | The Windows setup file (docs/WINDOWS_INSTALLER.md) |
+| `agent/packaging/AppxManifest.xml`, `scripts/build_store_package.py` | The Microsoft Store package (docs/MICROSOFT_STORE.md) |
 | `agent/packaging/entry.py` | Entry point for the PyInstaller build (`scripts/build_agent.py`) |
-| `agent/lapremote/apps.py`, `win_icons.py` | Installed apps, Microsoft Store app ids, real app icons |
-| `agent/lapremote/site_icons.py` | Website icons for shortcuts, with public-address checks |
-| `agent/lapremote/clipboard.py`, `upload.py` | Send to laptop and back: clipboard, links, `POST /api/upload` |
-| `agent/lapremote/layouts.py` | Per-app button layouts, including the call layouts |
-| `agent/lapremote/peers.py` | Other LapRemote laptops (mDNS) and Wake-on-LAN |
-| `agent/lapremote/services.py` | Builds every feature service; tests inject fakes through `Overrides` |
-| `agent/lapremote/storage.py` | Atomic JSON files seeded from `shared/*.default.json` |
+| `agent/lapclicker/apps.py`, `win_icons.py` | Installed apps, Microsoft Store app ids, real app icons |
+| `agent/lapclicker/site_icons.py` | Website icons for shortcuts, with public-address checks |
+| `agent/lapclicker/clipboard.py`, `upload.py` | Send to laptop and back: clipboard, links, `POST /api/upload` |
+| `agent/lapclicker/layouts.py` | Per-app button layouts, including the call layouts |
+| `agent/lapclicker/peers.py` | Other LapClicker laptops (mDNS) and Wake-on-LAN |
+| `agent/lapclicker/services.py` | Builds every feature service; tests inject fakes through `Overrides` |
+| `agent/lapclicker/storage.py` | Atomic JSON files seeded from `shared/*.default.json` |
 | `shared/protocol.schema.json` | Normalised protocol schema both sides are tested against |
 | `agent/tests/` | pytest suite |
 | `web/src/app/` | App shell |
 | `web/src/lib/` | Pure logic: `protocol.ts` (zod mirror), `ws.ts` (connection client), gestures, media, adaptive modes, preview, keys, timer, shortcuts, AI labels and suggestions, air mouse maths |
 | `web/src/store/` | Zustand stores: connection and laptop state, UI, AI conversation |
 | `web/src/ui/` | Design system: buttons, sheets, sliders, toasts, primitives |
+| `site/` | The public website (its own React project, see site/README.md) |
+| `web/src/ads/`, `web/src/app/AndroidApp.tsx`, `web/src/lib/laptopBook.ts`, `web/android/` | The Android app only (see ANDROID.md); dropped from the browser build by `__ANDROID__` |
+| `agent/lapclicker/identity.py` | The laptop's fixed id (mDNS `id`, `auth.ok.agentId`) |
 | `web/src/features/` | Screens: pairing, Now Playing, trackpad and air mouse, screen preview, keys, launcher, scenes, timer, power, AI, devices, settings, HTTPS help |
 | `web/tests/unit/` | vitest |
 | `web/tests/e2e/` | Playwright mobile smoke tests (iPhone 15, Pixel 8) |
@@ -127,7 +132,7 @@ empty ahead of time.
 
 ## Runtime data
 
-Everything the Agent writes lives in `~/.lapremote/` (override with `LAPREMOTE_HOME`):
+Everything the Agent writes lives in `~/.lapclicker/` (override with `LAPCLICKER_HOME`):
 
 | File | Phase |
 |---|---|

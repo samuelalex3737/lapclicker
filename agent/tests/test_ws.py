@@ -9,8 +9,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from lapremote.security.pairing import PairingManager
-from lapremote.security.ratelimit import Limits
+from lapclicker.security.pairing import PairingManager
+from lapclicker.security.ratelimit import Limits
 
 from .wsclient import agent_of, make_app, pair_new, phone
 

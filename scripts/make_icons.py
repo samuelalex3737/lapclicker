@@ -1,4 +1,4 @@
-"""Draw the LapRemote logo mark and write every icon and iOS splash image the PWA needs.
+"""Draw the LapClicker logo mark and write every icon and iOS splash image the PWA needs.
 
     uv run --project agent python scripts/make_icons.py
 

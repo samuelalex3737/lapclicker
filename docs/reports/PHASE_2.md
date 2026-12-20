@@ -65,7 +65,7 @@ sends exactly 41 px.
 - [ ] Manual: Sam moves, clicks, right-clicks, scrolls with inertia, pinch-zooms and drag-selects on a real phone - **pending Sam**. End to end in emulation: tap -> `input.click`, drag -> moves, two-finger drag -> scrolls (agent dry-run log).
 
 ### Manual checks for Sam (on real phone + laptop)
-1. `uv run --project agent python scripts/build_web.py`, then `cd agent && uv run python -m lapremote`, then pair the phone -> the trackpad screen shows the gesture hints.
+1. `uv run --project agent python scripts/build_web.py`, then `cd agent && uv run python -m lapclicker`, then pair the phone -> the trackpad screen shows the gesture hints.
 2. Slide one finger -> the cursor follows smoothly, and faster flicks travel further.
 3. Tap -> left click. Double tap on a word -> it gets selected.
 4. Two-finger tap -> context menu.
@@ -80,7 +80,7 @@ sends exactly 41 px.
 - Tap-then-drag: the first tap's click is sent right away (spec: no delayed clicks), so the OS sees click + press. In text editors this starts a word-wise selection. That is the same as on a physical trackpad with tap-to-click.
 - `input.scroll` units (wheel notches, `dy > 0` = view down) are now written down as clarification 8. This is not a contract change.
 - The three-finger shortcuts on Linux depend on the desktop (Super+S is the GNOME overview, Super+D isn't bound in GNOME by default). macOS uses Ctrl+Up and F11 (the defaults). Neither has been tested on those systems.
-- Windows blocks injected input into apps running as administrator (UIPI). LapRemote can't click inside elevated windows unless the agent also runs elevated. Documented here and in the platform matrix notes.
+- Windows blocks injected input into apps running as administrator (UIPI). LapClicker can't click inside elevated windows unless the agent also runs elevated. Documented here and in the platform matrix notes.
 - Settings and devices still sit on one simple screen. The tab bar and design system arrive in Phase 4.
 - In the e2e tests, multi-touch only runs in Chromium (WebKit has no CDP touch driver). Gestures are covered by unit tests on both.
 - Real-phone feel (speed, acceleration defaults) still needs Sam's check. The settings let you tune it.

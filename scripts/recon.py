@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import mss
 
-from lapremote.system.platform_info import detect_platform
+from lapclicker.system.platform_info import detect_platform
 
 # Windows MDT_EFFECTIVE_DPI for GetDpiForMonitor, and PROCESS_PER_MONITOR_DPI_AWARE.
 _MDT_EFFECTIVE_DPI = 0
@@ -84,7 +84,7 @@ def detect_displays() -> list[Display]:
 
 def main() -> int:
     info = detect_platform()
-    print("LapRemote recon")
+    print("LapClicker recon")
     print(f"  OS:              {info.os_version} ({info.os}, {info.machine})")
     print(f"  Hostname:        {info.hostname}")
     print(f"  Python (agent):  {info.python_version}")

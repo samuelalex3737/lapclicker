@@ -6,7 +6,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig(
-  { ignores: ['dist', 'playwright-report', 'test-results', 'node_modules'] },
+  { ignores: ['dist', 'dist-android', 'android', 'playwright-report', 'test-results', 'node_modules'] },
   {
     files: ['**/*.{ts,tsx,js}'],
     extends: [

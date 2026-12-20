@@ -1,6 +1,7 @@
 import { Laptop, Power } from 'lucide-react'
 import { RequestError } from '../../lib/ws.ts'
 import { client, useConnection, usePeers, type Peer } from '../../store/remote.ts'
+import { book } from '../../store/laptops.ts'
 import { useUi } from '../../store/ui.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Card, EmptyState, Skeleton } from '../../ui/primitives.tsx'
@@ -15,6 +16,27 @@ function ago(ms: number | null): string {
   return `seen ${String(Math.round(hours / 24))} days ago`
 }
 
+/** Open another laptop: the browser page goes to that laptop's own page; the app switches in place. */
+function open(peer: Peer) {
+  if (!__ANDROID__) {
+    window.location.assign(peer.url)
+    return
+  }
+  if (book.select(peer.peerId)) {
+    client.restart()
+    return
+  }
+  const url = new URL(peer.url)
+  book.beginPairing({
+    agentId: peer.peerId,
+    name: peer.name,
+    host: url.hostname,
+    port: Number(url.port || (url.protocol === 'https:' ? 443 : 80)),
+    https: url.protocol === 'https:',
+  })
+  client.restart()
+}
+
 function wake(peer: Peer) {
   if (peer.mac === null) return
   client.request('wol.wake', { mac: peer.mac }).then(
@@ -27,7 +49,7 @@ function wake(peer: Peer) {
   )
 }
 
-/** Other LapRemote laptops on this network: switch to one, or wake one that's asleep. */
+/** Other LapClicker laptops on this network: switch to one, or wake one that's asleep. */
 export function LaptopsScreen() {
   const peers = usePeers((s) => s.peers)
   const session = useConnection((s) => s.session)
@@ -61,7 +83,7 @@ export function LaptopsScreen() {
         <EmptyState
           icon={<Laptop className="h-9 w-9" />}
           title="No other laptops yet"
-          body="Start LapRemote on another laptop on this Wi-Fi and it shows up here."
+          body="Start LapClicker on another laptop on this Wi-Fi and it shows up here."
         />
       ) : (
         <ul className="flex flex-col gap-2 land:grid land:grid-cols-2" aria-label="Other laptops">
@@ -80,7 +102,7 @@ export function LaptopsScreen() {
                   <Button
                     variant="primary"
                     onClick={() => {
-                      window.location.assign(peer.url)
+                      open(peer)
                     }}
                   >
                     Open

@@ -11,7 +11,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from lapremote.ai.planner import (
+from lapclicker.ai.planner import (
     NOT_UNDERSTOOD,
     Planner,
     PlannerContext,
@@ -19,16 +19,16 @@ from lapremote.ai.planner import (
     needs_confirm,
     validate_actions,
 )
-from lapremote.ai.providers import (
+from lapclicker.ai.providers import (
     GeminiProvider,
     GroqProvider,
     OllamaProvider,
     create_provider,
     recommended_ollama_model,
 )
-from lapremote.config import AiConfig
-from lapremote.protocol import AI_ACTION_TYPES, AI_PAYLOADS, AiAction
-from lapremote.router import ActionError
+from lapclicker.config import AiConfig
+from lapclicker.protocol import AI_ACTION_TYPES, AI_PAYLOADS, AiAction
+from lapclicker.router import ActionError
 
 from .fakes import (
     FakeLauncher,

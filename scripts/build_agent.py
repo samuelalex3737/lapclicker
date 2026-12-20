@@ -1,10 +1,10 @@
-"""Build the LapRemote desktop app: a one-folder PyInstaller bundle in agent/dist/LapRemote/.
+"""Build the LapClicker desktop app: a one-folder PyInstaller bundle in agent/dist/LapClicker/.
 
 uv run --project agent python scripts/build_agent.py [--skip-web]
 
-1. Builds the Remote web app into agent/lapremote/static/ (unless --skip-web and it exists).
+1. Builds the Remote web app into agent/lapclicker/static/ (unless --skip-web and it exists).
 2. Bundles the agent with the web build, the dashboard page and shared/*.default.json
-   (as lapremote/defaults/) so the app runs without the repo.
+   (as lapclicker/defaults/) so the app runs without the repo.
 
 On Windows and macOS the app has no console window: pairing happens through the tray icon
 and the dashboard. On Linux it keeps a console.
@@ -22,21 +22,21 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENT = ROOT / "agent"
-PACKAGE = AGENT / "lapremote"
+PACKAGE = AGENT / "lapclicker"
 STATIC = PACKAGE / "static"
 WORK = AGENT / "build" / "pyinstaller"
 DIST = AGENT / "dist"
-NAME = "LapRemote"
+NAME = "LapClicker"
 
 # Imported lazily or by name at runtime, so PyInstaller's analysis can't see them.
 HIDDEN = [
-    "lapremote.media.windows",
-    "lapremote.media.macos",
-    "lapremote.media.linux",
-    "lapremote.tray",
-    "lapremote.server",
+    "lapclicker.media.windows",
+    "lapclicker.media.macos",
+    "lapclicker.media.linux",
+    "lapclicker.tray",
+    "lapclicker.server",
 ]
-COLLECT_SUBMODULES = ["uvicorn", "lapremote", "zeroconf"]
+COLLECT_SUBMODULES = ["uvicorn", "lapclicker", "zeroconf"]
 COLLECT_ALL_WINDOWS = ["winrt", "pycaw", "comtypes", "screen_brightness_control"]
 
 
@@ -51,10 +51,37 @@ def build_web() -> int:
 
 def windows_icon() -> Path:
     WORK.mkdir(parents=True, exist_ok=True)
-    target = WORK / "lapremote.ico"
+    target = WORK / "lapclicker.ico"
     source = STATIC / "icons" / "icon-512.png"
     with Image.open(source) as image:
         image.save(target, sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    return target
+
+
+def windows_version_info() -> Path:
+    """What Windows shows for the program in Properties, Task Manager and the firewall."""
+    source = (PACKAGE / "__init__.py").read_text(encoding="utf-8")
+    version = source.split('__version__ = "')[1].split('"')[0]
+    numbers = ", ".join([*version.split("."), "0"])
+    fields = {
+        "CompanyName": NAME,
+        "FileDescription": NAME,
+        "FileVersion": version,
+        "InternalName": NAME,
+        "LegalCopyright": "MIT License",
+        "OriginalFilename": f"{NAME}.exe",
+        "ProductName": NAME,
+        "ProductVersion": version,
+    }
+    strings = ", ".join(f"StringStruct({k!r}, {v!r})" for k, v in fields.items())
+    WORK.mkdir(parents=True, exist_ok=True)
+    target = WORK / "version_info.txt"
+    target.write_text(
+        f"VSVersionInfo(ffi=FixedFileInfo(filevers=({numbers}), prodvers=({numbers})), kids=["
+        f"StringFileInfo([StringTable('040904B0', [{strings}])]), "
+        "VarFileInfo([VarStruct('Translation', [1033, 1200])])])\n",
+        encoding="utf-8",
+    )
     return target
 
 
@@ -76,12 +103,12 @@ def pyinstaller_args() -> list[str]:
         "--specpath",
         str(WORK),
         "--add-data",
-        f"{STATIC}{sep}lapremote/static",
+        f"{STATIC}{sep}lapclicker/static",
         "--add-data",
-        f"{PACKAGE / 'assets'}{sep}lapremote/assets",
+        f"{PACKAGE / 'assets'}{sep}lapclicker/assets",
     ]
     for default in sorted((ROOT / "shared").glob("*.default.json")):
-        args += ["--add-data", f"{default}{sep}lapremote/defaults"]
+        args += ["--add-data", f"{default}{sep}lapclicker/defaults"]
     for module in HIDDEN:
         args += ["--hidden-import", module]
     for package in COLLECT_SUBMODULES:
@@ -90,6 +117,7 @@ def pyinstaller_args() -> list[str]:
         for package in COLLECT_ALL_WINDOWS:
             args += ["--collect-all", package]
         args += ["--windowed", "--icon", str(windows_icon())]
+        args += ["--version-file", str(windows_version_info())]
     elif sys.platform == "darwin":
         args += ["--windowed"]
     args.append(str(AGENT / "packaging" / "entry.py"))

@@ -11,7 +11,7 @@ async function noHorizontalScroll(page: Page) {
 test('resumes a paired phone over the WebSocket and shows latency', async ({ page }, testInfo) => {
   await page.addInitScript(
     ([deviceId, token]) => {
-      localStorage.setItem('lapremote.credentials.v1', JSON.stringify({ deviceId, token }))
+      localStorage.setItem('lapclicker.credentials.v1', JSON.stringify({ deviceId, token }))
     },
     [E2E_DEVICE_ID, E2E_TOKEN],
   )
@@ -56,7 +56,7 @@ test('the pairing form only accepts six digits', async ({ page }) => {
 test('a revoked token sends the phone back to pairing', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      'lapremote.credentials.v1',
+      'lapclicker.credentials.v1',
       JSON.stringify({ deviceId: 'nope', token: 'not-a-real-token' }),
     )
   })
@@ -64,6 +64,6 @@ test('a revoked token sends the phone back to pairing', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText(
     'This phone was unpaired from your laptop. Pair it again.',
   )
-  const stored = await page.evaluate(() => localStorage.getItem('lapremote.credentials.v1'))
+  const stored = await page.evaluate(() => localStorage.getItem('lapclicker.credentials.v1'))
   expect(stored).toBeNull()
 })

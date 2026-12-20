@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App.tsx'
+import { loadBook } from './store/laptops.ts'
 import { applyTheme, useUi } from './store/ui.ts'
 import './styles.css'
 
@@ -11,8 +12,13 @@ if (container === null) {
 
 applyTheme(useUi.getState().theme)
 
-createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+async function boot(root: HTMLElement): Promise<void> {
+  if (__ANDROID__) await loadBook()
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
+
+void boot(container)

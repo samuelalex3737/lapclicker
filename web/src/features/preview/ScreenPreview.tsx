@@ -1,6 +1,6 @@
 import { Maximize2, Monitor } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { haptic } from '../../lib/haptics.ts'
 import { clampView, IDENTITY, parseFrame, tapToNormalised, zoomAt, type View } from '../../lib/preview.ts'
 import type { AgentPayload } from '../../lib/protocol.ts'
@@ -32,8 +32,11 @@ type Meta = AgentPayload<'preview.meta'>
 /**
  * Live screen preview: tap to click where you tapped, long-press for a right click,
  * pinch to zoom the picture on the phone for precise taps.
+ *
+ * `withTrackpad`: shares the page with a trackpad. Upright, the picture takes only the
+ * height the laptop screen's shape needs, and the trackpad gets the rest.
  */
-export function ScreenPreview({ client }: { client: RemoteClient }) {
+export function ScreenPreview({ client, withTrackpad = false }: { client: RemoteClient; withTrackpad?: boolean }) {
   const [meta, setMeta] = useState<Meta | null>(null)
   const [monitor, setMonitor] = useState(0)
   const [frame, setFrame] = useState<{ url: string; n: number } | null>(null)
@@ -185,9 +188,11 @@ export function ScreenPreview({ client }: { client: RemoteClient }) {
   }
 
   const monitors = meta?.monitors ?? []
+  const shape = monitors.find((m) => m.index === monitor) ?? { width: 16, height: 9 }
+  const ratio = { '--screen-ratio': `${String(shape.width)} / ${String(shape.height)}` } as CSSProperties
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className={`flex min-h-0 flex-1 flex-col ${withTrackpad ? 'gap-2 portrait:flex-none landscape:flex-[1.4]' : 'gap-3'}`}>
       {monitors.length > 1 && (
         <SegmentedControl
           label="Screen"
@@ -204,7 +209,8 @@ export function ScreenPreview({ client }: { client: RemoteClient }) {
         data-testid="screen-preview"
         role="application"
         aria-label="Laptop screen. Tap to click, press and hold to right click, pinch to zoom."
-        className="relative min-h-0 flex-1 touch-none select-none overflow-hidden rounded-[var(--radius-card)] bg-black ring-1 ring-inset ring-[var(--color-line)]"
+        style={withTrackpad ? ratio : undefined}
+        className={`relative min-h-0 flex-1 touch-none select-none overflow-hidden rounded-[var(--radius-card)] bg-black ring-1 ring-inset ring-[var(--color-line)] ${withTrackpad ? 'portrait:max-h-[45dvh] portrait:flex-none portrait:aspect-(--screen-ratio)' : ''}`}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -245,10 +251,12 @@ export function ScreenPreview({ client }: { client: RemoteClient }) {
           ))}
         </AnimatePresence>
       </div>
-      <div className="flex items-center justify-between gap-3 text-sm text-[var(--color-text-secondary)]">
+      <div
+        className={`flex items-center justify-between gap-3 text-sm text-[var(--color-text-secondary)] ${withTrackpad && view.scale <= 1 ? 'short:hidden land:hidden' : ''}`}
+      >
         <span className="flex items-center gap-2">
           <Monitor className="h-4 w-4" aria-hidden="true" />
-          Tap to click · hold for right click
+          {withTrackpad ? 'Tap the screen to click, or use the trackpad' : 'Tap to click · hold for right click'}
         </span>
         {view.scale > 1 && (
           <Button

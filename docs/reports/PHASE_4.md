@@ -70,7 +70,7 @@ The build produced the PWA files (`manifest.webmanifest`, `sw.js`, 20 precache e
 ### Manual checks for Sam (on real phone + laptop)
 1. Rebuild (`uv run --project agent python scripts/build_web.py`), restart the agent, open the app on the phone -> a dark app with a bottom tab bar, and the status pill "Connected to <laptop> · NNms".
 2. Swipe left and right on Now Playing, Keys, Launch and More -> the tabs change. On Trackpad, swipes move the cursor instead.
-3. iPhone Safari: Share, Add to Home Screen -> the LapRemote icon appears. Opening it shows the dark splash, runs full screen and the status bar blends in.
+3. iPhone Safari: Share, Add to Home Screen -> the LapClicker icon appears. Opening it shows the dark splash, runs full screen and the status bar blends in.
 4. Turn the laptop's Wi-Fi off for a moment -> an amber "Can't reach your laptop" banner appears, then the app reconnects by itself without asking to pair.
 5. With iOS "Reduce Motion" on -> tab changes don't slide.
 6. Turn the phone sideways on Trackpad -> the trackpad fills the screen with the click buttons on the right.

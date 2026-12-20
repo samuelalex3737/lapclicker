@@ -26,15 +26,15 @@ $ uv run --project agent python scripts/check.py
   PASS  protocol schema   PASS  playwright  (8 passed: iPhone 15 + Pixel 8)
   PASS  pytest (134 passed)
 ```
-Real agent (`python -m lapremote --port 7799`, temp home):
+Real agent (`python -m lapclicker --port 7799`, temp home):
 ```
 Scan this with your phone's camera to pair:  [QR printed]
   http://172.20.67.157:7799/?pair=959244
   Pairing code: 959244 (valid 5 min, single use)
-INFO mdns_advertised service=_lapremote._tcp.local. host=lapremote.local. port=7799
+INFO mdns_advertised service=_lapclicker._tcp.local. host=lapclicker.local. port=7799
 health: {"ok":true,"version":"0.1.0","uptime":8.3}
 GET / -> 200 no-cache <!doctype html>
-mdns browse: {'LapRemote on MY-LAPTOP._lapremote._tcp.local.': ('lapremote.local.', 7799, ['172.20.67.157'])}
+mdns browse: {'LapClicker on MY-LAPTOP._lapclicker._tcp.local.': ('lapclicker.local.', 7799, ['172.20.67.157'])}
 ```
 `172.20.67.157` is the Wi-Fi adapter (Vite reported the same address as "Wi-Fi").
 
@@ -52,13 +52,13 @@ pytest 134 passed. vitest 101 passed (76 of them are protocol sync checks). Play
 - [x] Rate limits for pairing, general messages and `key.text` - evidence: `test_pairing_attempts_are_rate_limited`, `test_general_rate_limit`, `test_key_text_rate_limit`, `test_ratelimit.py`.
 - [x] Router enforces roles, validates, never crashes on bad input - evidence: `test_guest_cannot_use_owner_messages`, `test_malformed_input_never_closes_the_socket`.
 - [x] ping/pong - evidence: e2e client (20 pings), latency shown in Playwright.
-- [x] zeroconf `_lapremote._tcp` + `lapremote.local` - evidence: the mDNS browse above.
+- [x] zeroconf `_lapclicker._tcp` + `lapclicker.local` - evidence: the mDNS browse above.
 - [x] JSON-lines logging without tokens or typed text - evidence: `test_logs_never_contain_secrets`.
 - [x] pytest covers pairing success, expired code, reused code, bad token, role denial, malformed payload and rate limits - evidence: `test_ws.py`.
 - [x] A tiny Python client proves pair -> resume -> ping end to end - evidence: `test_e2e_client.py::test_pair_then_resume_then_ping`.
 
 ### Manual checks for Sam (on real phone + laptop)
-1. `uv run --project agent python scripts/build_web.py`, then `cd agent && uv run python -m lapremote` -> a QR code and URL appear. If Windows asks about the firewall, allow **Private networks** only.
+1. `uv run --project agent python scripts/build_web.py`, then `cd agent && uv run python -m lapclicker` -> a QR code and URL appear. If Windows asks about the firewall, allow **Private networks** only.
 2. Scan the QR with the phone camera -> the page opens and shows "Connected to <laptop name> · NNms" and "You're the owner of this laptop."
 3. Close the tab and open `http://<lan-ip>:7777/` again -> it reconnects without asking for a code.
 4. Restart the agent while the page is open -> "Can't reach your laptop..." appears, then it reconnects by itself.

@@ -6,18 +6,20 @@ import type { TrackpadSettings } from '../../lib/gestures/settings.ts'
 import type { MouseButton } from '../../lib/gestures/trackpad.ts'
 import { haptic } from '../../lib/haptics.ts'
 import { hintsSeen, markHintsSeen } from '../../lib/hints.ts'
-import type { RemoteClient, Session } from '../../lib/ws.ts'
+import type { InputTarget, Session } from '../../lib/ws.ts'
 import { IconButton } from '../../ui/Button.tsx'
 import { GestureHints } from './GestureHints.tsx'
 import { TrackpadSettingsPanel } from './TrackpadSettingsPanel.tsx'
 import { useTrackpadSettings } from './useTrackpadSettings.ts'
 
 interface Props {
-  client: RemoteClient
-  session: Session
+  client: InputTarget
+  session: Pick<Session, 'os' | 'role'>
+  /** The air mouse isn't part of Bluetooth mode, so its setting is left out there. */
+  airMouse?: boolean
 }
 
-function senderOptions(client: RemoteClient, session: Session, settings: TrackpadSettings): SenderOptions {
+function senderOptions(client: InputTarget, session: Props['session'], settings: TrackpadSettings): SenderOptions {
   return {
     send: (type, payload) => {
       client.send(type, payload)
@@ -48,7 +50,7 @@ function sample(e: ReactPointerEvent<HTMLDivElement>): PointerSample {
   return { pointerId: e.pointerId, x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now() }
 }
 
-export function Trackpad({ client, session }: Props) {
+export function Trackpad({ client, session, airMouse = true }: Props) {
   const [settings, setSettings] = useTrackpadSettings()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [showHints, setShowHints] = useState(() => !hintsSeen())
@@ -105,7 +107,7 @@ export function Trackpad({ client, session }: Props) {
   })
 
   const buttonClass =
-    'min-h-14 flex-1 touch-none select-none rounded-[var(--radius-control)] bg-[var(--color-surface-strong)] text-sm font-medium ring-1 ring-inset ring-[var(--color-line)] active:bg-[var(--color-line-strong)] landscape:min-h-0'
+    'min-h-14 short:min-h-11 flex-1 touch-none select-none rounded-[var(--radius-control)] bg-[var(--color-surface-strong)] text-sm font-medium ring-1 ring-inset ring-[var(--color-line)] active:bg-[var(--color-line-strong)] landscape:min-h-0'
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col gap-3 landscape:flex-row">
@@ -176,6 +178,7 @@ export function Trackpad({ client, session }: Props) {
       <TrackpadSettingsPanel
         open={settingsOpen}
         settings={settings}
+        airMouse={airMouse}
         onChange={setSettings}
         onClose={() => {
           setSettingsOpen(false)

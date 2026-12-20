@@ -10,10 +10,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from lapremote.input.keyboard import Keyboard
-from lapremote.input.mouse import Mouse
-from lapremote.input.service import InputDevices
-from lapremote.media.base import (
+from lapclicker.input.keyboard import Keyboard
+from lapclicker.input.mouse import Mouse
+from lapclicker.input.service import InputDevices
+from lapclicker.media.base import (
     NoSessionBackend,
     SessionSnapshot,
     artwork_id,
@@ -21,9 +21,9 @@ from lapremote.media.base import (
     now_ms,
     thumbnail_jpeg,
 )
-from lapremote.media.linux import parse_line, read_local_art, snapshot_from_fields
-from lapremote.media.macos import SESSION_ID, MacMediaBackend, snapshot_from_payload
-from lapremote.media.smart_seek import (
+from lapclicker.media.linux import parse_line, read_local_art, snapshot_from_fields
+from lapclicker.media.macos import SESSION_ID, MacMediaBackend, snapshot_from_payload
+from lapclicker.media.smart_seek import (
     NO_ABSOLUTE,
     NOT_IN_FRONT,
     ApiSeek,
@@ -31,9 +31,9 @@ from lapremote.media.smart_seek import (
     SeekRefused,
     plan_seek,
 )
-from lapremote.system.context import ForegroundInfo, classify
-from lapremote.system.permissions import InputPermission
-from lapremote.system.volume import VolumeService, parse_mac, parse_pactl
+from lapclicker.system.context import ForegroundInfo, classify
+from lapclicker.system.permissions import InputPermission
+from lapclicker.system.volume import VolumeService, parse_mac, parse_pactl
 
 from .fakes import FakeMediaBackend, FakeVolume, jpeg, session
 from .test_input import Recorder
@@ -350,7 +350,7 @@ def test_key_seek_goes_to_browser_only(
     devices, rec = keyboard_devices()
     backend = FakeMediaBackend([session("w1", can_seek=False, app_id="Brave")])
     app = make_app(isolated_home, media_backend=backend, input_devices=devices)
-    from lapremote.media import service as media_service  # noqa: PLC0415
+    from lapclicker.media import service as media_service  # noqa: PLC0415
 
     with TestClient(app) as client:
         device_id, token = connect_owner(client, app)
@@ -373,10 +373,10 @@ def test_key_seek_goes_to_browser_only(
 
 
 async def test_position_only_updates_are_not_rebroadcast() -> None:
-    from lapremote.config import Config  # noqa: PLC0415
-    from lapremote.core import Agent  # noqa: PLC0415
-    from lapremote.media.keys_fallback import MediaKeys  # noqa: PLC0415
-    from lapremote.media.service import MediaService  # noqa: PLC0415
+    from lapclicker.config import Config  # noqa: PLC0415
+    from lapclicker.core import Agent  # noqa: PLC0415
+    from lapclicker.media.keys_fallback import MediaKeys  # noqa: PLC0415
+    from lapclicker.media.service import MediaService  # noqa: PLC0415
 
     agent = Agent(Config(), Path(sys.prefix) / "unused-home-never-written")
     backend = FakeMediaBackend([replace(session("w1", position=10.0), updated_at=1_000_000.0)])
@@ -424,9 +424,9 @@ def test_volume_over_socket(isolated_home: Path) -> None:
 
 
 async def test_volume_poll_emits_only_on_change() -> None:
-    from lapremote.config import Config  # noqa: PLC0415
-    from lapremote.core import Agent  # noqa: PLC0415
-    from lapremote.media.keys_fallback import MediaKeys  # noqa: PLC0415
+    from lapclicker.config import Config  # noqa: PLC0415
+    from lapclicker.core import Agent  # noqa: PLC0415
+    from lapclicker.media.keys_fallback import MediaKeys  # noqa: PLC0415
 
     agent = Agent(Config(), Path(sys.prefix) / "unused-home-never-written")
     sent: list[Any] = []
@@ -450,8 +450,8 @@ def test_volume_key_fallback(isolated_home: Path) -> None:
     devices, rec = keyboard_devices()
     app = make_app(isolated_home, input_devices=devices)
     # Replace the fake volume with "no backend" to exercise the key fallback.
-    from lapremote.core import Agent  # noqa: PLC0415
-    from lapremote.media.keys_fallback import MediaKeys  # noqa: PLC0415
+    from lapclicker.core import Agent  # noqa: PLC0415
+    from lapclicker.media.keys_fallback import MediaKeys  # noqa: PLC0415
 
     agent: Agent = app.state.agent
     svc = VolumeService(agent, None, MediaKeys(devices.keyboard))
@@ -470,7 +470,7 @@ def test_volume_key_fallback(isolated_home: Path) -> None:
 @pytest.mark.skipif(sys.platform != "win32", reason="real GSMTC is Windows only")
 async def test_real_windows_media_sessions_read_only() -> None:
     """Reads the real media sessions on this laptop. Never presses play or changes anything."""
-    from lapremote.media.windows import WindowsMediaBackend  # noqa: PLC0415
+    from lapclicker.media.windows import WindowsMediaBackend  # noqa: PLC0415
 
     backend = WindowsMediaBackend()
     await backend.start()

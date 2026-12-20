@@ -22,10 +22,10 @@ from pathlib import Path
 import httpx
 import psutil
 
-from lapremote.ai.planner import Planner, PlannerContext
-from lapremote.ai.providers import create_provider, recommended_ollama_model
-from lapremote.config import load_config
-from lapremote.storage import default_file
+from lapclicker.ai.planner import Planner, PlannerContext
+from lapclicker.ai.providers import create_provider, recommended_ollama_model
+from lapclicker.config import load_config
+from lapclicker.storage import default_file
 
 SPEC_COMMANDS = [
     "pause everything",

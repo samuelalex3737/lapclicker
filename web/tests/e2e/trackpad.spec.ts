@@ -61,7 +61,7 @@ test('settings open, change and persist', async ({ page }) => {
   await expect(natural).toHaveAttribute('aria-checked', 'false')
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
-  const stored = await page.evaluate(() => localStorage.getItem('lapremote.trackpad.v1'))
+  const stored = await page.evaluate(() => localStorage.getItem('lapclicker.trackpad.v1'))
   expect(JSON.parse(stored ?? '{}')).toMatchObject({ naturalScroll: false })
 })
 
