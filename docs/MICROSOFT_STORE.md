@@ -1,0 +1,72 @@
+# LapClicker in the Microsoft Store
+
+The Store is how people get the laptop program without Windows blocking it: Microsoft signs what it
+publishes (see [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md) for what happens to unsigned programs).
+Updates also arrive by themselves.
+
+## What you do once (about the account, so only you can)
+
+1. Sign up as an **individual developer** at https://storedeveloper.microsoft.com ("Get started for
+   free") with a personal Microsoft account. Only that page leads to the free registration; going through
+   Partner Center shows the old one, which charges a fee.
+   Microsoft checks a government ID and a selfie.
+2. In Partner Center: **Apps and games > New product > MSIX or PWA app**, and reserve the name
+   **LapClicker**. If it is taken, pick another and tell whoever builds the package.
+3. Open **Product management > Product identity** and copy three values into
+   `agent/packaging/store_identity.json` (they aren't secret):
+
+```json
+{
+  "name": "Package/Identity/Name",
+  "publisher": "CN=... (Package/Identity/Publisher)",
+  "publisherDisplayName": "Package/Properties/PublisherDisplayName"
+}
+```
+
+## Build the package
+
+```bash
+uv run --project agent python scripts/build_store_package.py   # agent/dist/LapClicker-<version>-store.msix
+```
+
+It needs Microsoft's `makeappx` and `makepri`: unpack `bin/*/x64` of the NuGet package
+[Microsoft.Windows.SDK.BuildTools](https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools)
+into `agent/build/sdk-tools/`. `--check` builds with a made-up identity, only to prove the package is
+valid. Every upload needs a higher version in `agent/lapclicker/__init__.py`, `agent/pyproject.toml`
+and `web/package.json` (a test keeps them equal).
+
+## Submit it
+
+1. **Test it privately first.** Under *Pricing and availability*, choose a **private audience** with
+   your own Microsoft account, and submit. Only then can it be installed on a PC with Smart App Control.
+2. **Packages:** upload the `.msix`.
+3. **Submission options, restricted capability `runFullTrust`.** Suggested answer:
+   > LapClicker is a desktop remote control. At its owner's request from a paired phone it moves the
+   > mouse, types, shows the screen, controls media and volume, and opens apps. Sandboxed apps can't
+   > do these. It runs as the signed-in user, never elevated, and only accepts paired phones.
+4. **Properties:** category *Utilities & tools*; personal information *Yes* (it shows the screen and
+   handles the clipboard, on the local network only); privacy policy
+   https://lapclicker.vercel.app/privacy/.
+5. **Notes for certification.** Suggested text:
+   > LapClicker has no main window: it opens its dashboard in the browser and adds a tray icon. To test,
+   > open the dashboard's QR code on a phone on the same Wi-Fi. No account is needed.
+6. Store listing: description, at least one screenshot, the age rating questions.
+
+After it is public, put the Store link into `web/src/lib/site.ts`, so Bluetooth mode's "Open the page
+on my laptop" leads there.
+
+## How the Store version differs
+
+| | Store version | From source or the setup file |
+|---|---|---|
+| Start at sign-in | Windows' own startup apps, on after the first start | Task Scheduler |
+| Firewall | declared in the package: TCP 7777 and UDP 5353 | the setup file's rule, local network only |
+| Updates | by the Store | by hand |
+
+The package can only declare ports and network types, not "local network only". Another port set in
+`config.json` isn't covered: Windows then asks.
+
+## Tested so far (2026-12-20)
+
+The package builds and Microsoft's `makeappx` accepts it; its manifest and the start at sign-in logic
+have tests. **It has not been installed or run as a Store app**: that needs the private submission above.

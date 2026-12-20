@@ -22,9 +22,11 @@ const DIRECTIONS: [SwipeDirection, string][] = [
 interface FormProps {
   settings: TrackpadSettings
   onChange: (settings: TrackpadSettings) => void
+  /** Offer the air mouse (not in Bluetooth mode). */
+  airMouse?: boolean
 }
 
-export function TrackpadSettingsForm({ settings, onChange }: FormProps) {
+export function TrackpadSettingsForm({ settings, onChange, airMouse: offerAirMouse = true }: FormProps) {
   const set = (patch: Partial<TrackpadSettings>) => {
     onChange({ ...settings, ...patch })
   }
@@ -78,6 +80,7 @@ export function TrackpadSettingsForm({ settings, onChange }: FormProps) {
           set({ tapToClick })
         }}
       />
+      {offerAirMouse && (
       <Switch
         label="Air mouse"
         description={isSecure() ? 'Point the phone to move the cursor' : 'Point the phone to move the cursor. Needs HTTPS.'}
@@ -86,7 +89,8 @@ export function TrackpadSettingsForm({ settings, onChange }: FormProps) {
           set({ airMouse })
         }}
       />
-      {settings.airMouse && (
+      )}
+      {offerAirMouse && settings.airMouse && (
         <Slider
           label="Air mouse speed"
           value={settings.airSpeed}
@@ -136,7 +140,7 @@ export function TrackpadSettingsForm({ settings, onChange }: FormProps) {
 export function TrackpadSettingsPanel(props: FormProps & { open: boolean; onClose: () => void }) {
   return (
     <Sheet open={props.open} title="Trackpad settings" onClose={props.onClose}>
-      <TrackpadSettingsForm settings={props.settings} onChange={props.onChange} />
+      <TrackpadSettingsForm settings={props.settings} onChange={props.onChange} airMouse={props.airMouse ?? true} />
     </Sheet>
   )
 }

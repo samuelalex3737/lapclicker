@@ -40,7 +40,7 @@ $ uv run --project agent python scripts/ai_smoke.py demo --out docs/reports/ai-d
   reply: Can't perform that action.  actions: []
 > lock my laptop
   needsConfirm: True  actions: power.action lock
-$ python -m lapremote --port 7796 --https --input-dry-run   (throwaway home, self-signed cert)
+$ python -m lapclicker --port 7796 --https --input-dry-run   (throwaway home, self-signed cert)
 curl -k https://127.0.0.1:7796/api/health -> {"ok":true,"version":"0.1.0","uptime":4.5}
 curl http://127.0.0.1:7796/api/health     -> refused (exit 52)
 wss pairing -> auth.ok secureContext = True | ai = {'available': True, 'reason': None}
@@ -66,12 +66,12 @@ $ uv run --project agent python scripts/check.py
 - [ ] Real phone checks - pending Sam (below).
 
 ### Manual checks for Sam (on real phone + laptop)
-1. **AI.** More > Ask LapRemote. Tap "Pause everything" while music plays -> it pauses and the step chip gets a check. The first request after starting Ollama can take about a minute.
+1. **AI.** More > Ask LapClicker. Tap "Pause everything" while music plays -> it pauses and the step chip gets a check. The first request after starting Ollama can take about a minute.
 2. **AI combo.** Type "next episode and volume 30" while something plays -> it skips and the volume goes to 30.
 3. **AI search.** Type "open youtube and search lofi beats" -> YouTube opens in Brave, and about 4 seconds later the search runs. If YouTube is slow to load, the search text may land before the page is ready: please tell me.
 4. **AI confirm.** Type "lock my laptop" -> a sheet asks "Do this on your laptop?". Cancel does nothing. Ask again and tap Do it -> the laptop locks.
 5. **AI refusal.** Type "open powershell" -> it says it can't, and nothing happens.
-6. **HTTPS (optional).** Follow `docs/HTTPS.md` (mkcert or Tailscale). Then the mic button appears in Ask LapRemote. Speak "volume 20" -> it runs.
+6. **HTTPS (optional).** Follow `docs/HTTPS.md` (mkcert or Tailscale). Then the mic button appears in Ask LapClicker. Speak "volume 20" -> it runs.
 7. **Air mouse (needs HTTPS).** Trackpad settings > Air mouse on. Pick Air mouse, tap "Turn on air mouse" (iPhone asks for motion access). Hold the big button and turn the phone left or right, and tilt it -> the cursor follows. Let go -> it stops. Is the speed right? Is any axis backwards?
 
 ### Known issues / deviations / protocol change proposals

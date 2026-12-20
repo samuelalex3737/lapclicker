@@ -80,7 +80,7 @@ def main() -> int:
     uv = require("uv")
     npm = require("npm")
     procs = [
-        start("[agent]", [uv, "run", "python", "-m", "lapremote", "--dev"], AGENT_DIR),
+        start("[agent]", [uv, "run", "python", "-m", "lapclicker", "--dev"], AGENT_DIR),
         start("[web]  ", [npm, "run", "dev"], WEB_DIR),
     ]
     exit_code = 0

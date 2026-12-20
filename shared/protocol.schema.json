@@ -159,6 +159,18 @@
         }
       }
     },
+    "auth.challenge": {
+      "payload": {
+        "object": {
+          "nonce": {
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
     "auth.fail": {
       "payload": {
         "object": {
@@ -179,6 +191,14 @@
     "auth.ok": {
       "payload": {
         "object": {
+          "agentId": {
+            "required": false,
+            "schema": {
+              "nullable": {
+                "type": "string"
+              }
+            }
+          },
           "deviceId": {
             "required": true,
             "schema": {
@@ -1580,6 +1600,26 @@
             }
           },
           "platform": {
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "reply": "reply",
+      "role": "none"
+    },
+    "auth.prove": {
+      "payload": {
+        "object": {
+          "deviceId": {
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          "proof": {
             "required": true,
             "schema": {
               "type": "string"

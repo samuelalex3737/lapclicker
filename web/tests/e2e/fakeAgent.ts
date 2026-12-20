@@ -95,7 +95,24 @@ export class FakeAgent {
   aiPlans: Record<string, { reply: string; actions: { type: string; payload: Record<string, unknown> }[]; needsConfirm: boolean }> = {}
   private planSeq = 0
 
-  constructor(private readonly initial: { sessions: unknown[]; context: unknown; ai?: boolean }) {}
+  /** Socket addresses connected to, in order (the Android app picks the laptop's address itself). */
+  readonly urls: string[] = []
+  /** Every text frame the phone sent, as sent (to prove what never travels). */
+  readonly rawSent: string[] = []
+
+  constructor(
+    private readonly initial: {
+      sessions: unknown[]
+      context: unknown
+      ai?: boolean
+      /** This laptop's fixed id, reported in auth.ok. */
+      agentId?: string
+      /** Sockets to these addresses close at once, like a laptop that has moved. */
+      unreachable?: (url: string) => boolean
+      /** The browser build's saved pairing (the Android build keeps its own). */
+      seedBrowserPairing?: boolean
+    },
+  ) {}
 
   /** Send one binary preview frame: 8-byte big-endian header then the JPEG. */
   pushFrame(monitor = 0): number {
@@ -108,13 +125,21 @@ export class FakeAgent {
   }
 
   async install(page: Page): Promise<void> {
-    await page.addInitScript(() => {
-      localStorage.setItem('lapremote.credentials.v1', JSON.stringify({ deviceId: 'fake', token: 'fake-token' }))
-      sessionStorage.setItem('lapremote.hintsSeen', '1')
-    })
+    await page.addInitScript((seed) => {
+      if (seed) localStorage.setItem('lapclicker.credentials.v1', JSON.stringify({ deviceId: 'fake', token: 'fake-token' }))
+      sessionStorage.setItem('lapclicker.hintsSeen', '1')
+    }, this.initial.seedBrowserPairing ?? true)
     await page.routeWebSocket('**/ws', (ws) => {
+      this.urls.push(ws.url())
+      if (this.initial.unreachable?.(ws.url()) === true) {
+        void ws.close({ code: 1011, reason: "moved" })
+        return
+      }
       this.ws = ws
+      // Like the real agent: every socket starts with the nonce for auth.prove.
+      this.push('auth.challenge', { nonce: 'ab'.repeat(32) })
       ws.onMessage((raw) => {
+        this.rawSent.push(String(raw))
         const msg = JSON.parse(String(raw)) as { id: string; type: string; payload: Record<string, unknown> }
         this.sent.push({ type: msg.type, payload: msg.payload })
         this.reply(msg)
@@ -129,8 +154,18 @@ export class FakeAgent {
 
   private reply(msg: { id: string; type: string; payload: Record<string, unknown> }): void {
     switch (msg.type) {
+      case 'auth.pair':
       case 'auth.resume':
-        this.push('auth.ok', { deviceId: 'fake', token: null, role: 'owner', hostName: 'TEST-LAPTOP', os: 'windows', features: this.initial.ai === true ? { ...FEATURES, ai: FEATURE } : FEATURES })
+      case 'auth.prove':
+        this.push('auth.ok', {
+          deviceId: 'fake',
+          token: msg.type === 'auth.pair' ? 'token-from-pairing' : null,
+          role: 'owner',
+          hostName: 'TEST-LAPTOP',
+          os: 'windows',
+          features: this.initial.ai === true ? { ...FEATURES, ai: FEATURE } : FEATURES,
+          agentId: this.initial.agentId ?? 'a1b2c3d4e5f60718',
+        })
         this.push('media.state', { sessions: this.initial.sessions, currentId: 'w1', ts: Date.now() })
         this.push('volume.state', { level: 35, muted: false })
         if (this.initial.context !== null) this.push('context.state', this.initial.context)

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Microsoft Store package for LapClicker. scripts/build_store_package.py fills in the four
+  $values: the version, and the identity Partner Center gives the app (store_identity.json).
+
+  runFullTrust: LapClicker moves the mouse, types, reads the screen and controls media, which
+  sandboxed apps can't do. It runs as the signed-in person, never as administrator.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 desktop2 rescap">
+
+  <Identity Name="$name" Publisher="$publisher" Version="$version" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>LapClicker</DisplayName>
+    <PublisherDisplayName>$publisher_display_name</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="LapClicker" Executable="LapClicker.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="LapClicker"
+        Description="Control this laptop from your phone"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- On after the first start, so the phone can always connect. Turned off in LapClicker's
+             tray menu or dashboard, or in Windows' startup apps. TaskId: lapclicker/autostart.py. -->
+        <uap5:Extension Category="windows.startupTask" Executable="LapClicker.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask TaskId="LapClickerStartup" Enabled="true" DisplayName="LapClicker" />
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Extensions>
+    <!-- Phones connect on TCP 7777 and find the laptop with mDNS (UDP 5353). All network types,
+         because Windows calls most home Wi-Fi "public"; every phone still has to pair first. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="LapClicker.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" LocalPortMin="7777" LocalPortMax="7777" Profile="all" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" LocalPortMin="5353" LocalPortMax="5353" Profile="all" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <Capability Name="internetClientServer" />
+    <Capability Name="privateNetworkClientServer" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

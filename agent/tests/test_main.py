@@ -8,9 +8,9 @@ import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 
-from lapremote import __main__ as entry
-from lapremote.config import Config, config_path, save_config
-from lapremote.server import HTTPS_ENV, PORT_ENV
+from lapclicker import __main__ as entry
+from lapclicker.config import Config, config_path, save_config
+from lapclicker.server import HTTPS_ENV, PORT_ENV
 
 from .wsclient import make_app
 
@@ -39,7 +39,7 @@ def test_uses_port_from_config(recorder: RunRecorder) -> None:
     save_config(Config(port=8111))
     assert entry.main([]) == 0
     app, kwargs = recorder.calls[0]
-    assert app == "lapremote.server:create_app"
+    assert app == "lapclicker.server:create_app"
     assert kwargs["factory"] is True
     assert kwargs["host"] == "0.0.0.0"
     assert kwargs["port"] == 8111
@@ -76,7 +76,7 @@ def test_broken_config_exits_with_friendly_message(
     path.parent.mkdir(parents=True)
     path.write_text("{oops", encoding="utf-8")
     assert entry.main([]) == 2
-    assert "LapRemote could not start" in capsys.readouterr().err
+    assert "LapClicker could not start" in capsys.readouterr().err
     assert recorder.calls == []
 
 

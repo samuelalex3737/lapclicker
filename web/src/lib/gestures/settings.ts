@@ -34,11 +34,11 @@ export const DEFAULT_SETTINGS: TrackpadSettings = {
   scrollPxPerNotch: 24,
   airMouse: false,
   airSpeed: 14,
-  // Same defaults as gestures.threeFinger in ~/.lapremote/config.json.
+  // Same defaults as gestures.threeFinger in ~/.lapclicker/config.json.
   threeFinger: { up: 'task_view', down: 'show_desktop', left: 'prev_tab', right: 'next_tab' },
 }
 
-export const SETTINGS_KEY = 'lapremote.trackpad.v1'
+export const SETTINGS_KEY = 'lapclicker.trackpad.v1'
 
 function storage(): Storage | null {
   try {

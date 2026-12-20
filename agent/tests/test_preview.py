@@ -10,10 +10,10 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from lapremote.input.keyboard import Keyboard
-from lapremote.input.mouse import Mouse
-from lapremote.input.service import InputDevices, ScreenRect, absolute_point
-from lapremote.preview.capture import (
+from lapclicker.input.keyboard import Keyboard
+from lapclicker.input.mouse import Mouse
+from lapclicker.input.service import InputDevices, ScreenRect, absolute_point
+from lapclicker.preview.capture import (
     MAX_IN_FLIGHT,
     Frame,
     Monitor,
@@ -22,7 +22,7 @@ from lapremote.preview.capture import (
     pack_frame,
     scaled_size,
 )
-from lapremote.system.permissions import InputPermission
+from lapclicker.system.permissions import InputPermission
 
 from .test_input import Recorder
 from .wsclient import Phone, make_app, pair_new, phone

@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from lapremote import protocol
-from lapremote.protocol import (
+from lapclicker import protocol
+from lapclicker.protocol import (
     AGENT_MESSAGES,
     CLIENT_MESSAGES,
     SCHEMA_PATH,
@@ -49,7 +49,7 @@ def test_agent_types_match_protocol_doc() -> None:
 
 def test_committed_schema_is_up_to_date() -> None:
     assert SCHEMA_PATH.read_text(encoding="utf-8") == render_schema(), (
-        "run: uv run python -m lapremote.protocol --write"
+        "run: uv run python -m lapclicker.protocol --write"
     )
 
 

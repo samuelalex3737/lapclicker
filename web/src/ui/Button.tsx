@@ -32,13 +32,13 @@ export function Button({
   type = 'button',
   ...rest
 }: ButtonProps) {
-  const sizing = size === 'lg' ? 'min-h-14 px-6 text-base' : 'min-h-11 px-4 text-sm'
+  const sizing = size === 'lg' ? 'min-h-14 px-5 py-2 text-base' : 'min-h-11 px-4 py-1.5 text-sm'
   return (
     <motion.button
       type={type}
       whileTap={{ scale: 0.96 }}
       transition={springs.snappy}
-      className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius-pill)] font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] disabled:opacity-40 ${sizing} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex flex-wrap content-center items-center justify-center gap-x-2 gap-y-1 rounded-[var(--radius-pill)] font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] disabled:opacity-40 ${sizing} ${VARIANTS[variant]} ${className}`}
       onClick={(e) => {
         if (!silent) haptic('tick')
         onClick?.(e)
@@ -46,7 +46,9 @@ export function Button({
       {...rest}
     >
       {icon}
-      {children}
+      {children !== undefined && children !== null && children !== false && (
+        <span className="trim-text text-center text-balance">{children}</span>
+      )}
     </motion.button>
   )
 }

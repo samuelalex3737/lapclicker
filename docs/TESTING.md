@@ -1,4 +1,4 @@
-# Testing LapRemote
+# Testing LapClicker
 
 ## Run everything
 
@@ -19,7 +19,7 @@ Agent (run inside `agent/`):
 |---|---|
 | Lint | `uv run python -m ruff check . ../scripts` |
 | Format | `uv run python -m ruff format --check . ../scripts` |
-| Types | `uv run python -m mypy` (strict, covers `lapremote`, `tests`, `../scripts`) |
+| Types | `uv run python -m mypy` (strict, covers `lapclicker`, `tests`, `../scripts`) |
 | Tests | `uv run python -m pytest` |
 
 Web (run inside `web/`):
@@ -38,11 +38,11 @@ First-time Playwright setup: `npx playwright install chromium webkit`.
 - **Use `python -m <tool>`, not the `.exe` shims.** On this Windows 11 machine Smart App Control
   blocks the unsigned launcher executables uv creates in `.venv\Scripts` (`pytest.exe` fails with
   "An Application Control policy has blocked this file"). Running the tools as modules avoids it.
-- **Isolation.** Every pytest test gets its own `LAPREMOTE_HOME` in a temp folder, so the real
-  `~/.lapremote` is never touched. The Playwright run starts its own agent on port 7787 with a temp
-  `LAPREMOTE_HOME` (seeded with one paired test device, see `web/tests/e2e/seed.ts`) and its own
+- **Isolation.** Every pytest test gets its own `LAPCLICKER_HOME` in a temp folder, so the real
+  `~/.lapclicker` is never touched. The Playwright run starts its own agent on port 7787 with a temp
+  `LAPCLICKER_HOME` (seeded with one paired test device, see `web/tests/e2e/seed.ts`) and its own
   Vite server on 5183, so it never collides with a running agent.
-- **Protocol schema.** After changing `protocol.py`, run `uv run python -m lapremote.protocol --write`
+- **Protocol schema.** After changing `protocol.py`, run `uv run python -m lapclicker.protocol --write`
   (inside `agent/`) and update `protocol.ts` until the vitest sync test passes.
 - **Screenshots.** Playwright saves `<project>-home.png` for each device under
   `web/test-results/` (git-ignored). The HTML report is in `web/playwright-report/`.
@@ -80,6 +80,12 @@ First-time Playwright setup: `npx playwright install chromium webkit`.
 | Phase 10 (agent) | no polling without phones and a fresh read on connect, resume after an agent restart, broken `devices.json` fails closed, busy port message, a vanishing volume device doesn't break the socket |
 | After v1.0.0 (agent) | volume indicator order, top-of-range, muted, debounce, late key presses (the bug found on the real laptop), mute by key; Store app ids from paths; app shortcuts by id; site icon safety (LAN, loopback, redirects, size caps, SVG, re-encoding, big pages, refusing sites); clipboard and links (owner-only, never logged); upload (names, no overwrite, auth, origin, size); layouts (defaults per OS, save, normalise, bad actions refused, broken file); laptops (sightings, MAC, magic packet, remember, wake, health checks); default layouts kept in sync with the phone's tests |
 | After v1.0.0 (Wi-Fi address) | remembered address, broken file, offline keeps the last one, one report per change, failing listeners, failed checks, Wi-Fi connecting after login (announced, no move); a change while running updates the pairing link and the dashboard note; tray mode opens the code after moving networks, and not on the same network or with no phones |
+| Android app (agent) | challenge on every socket, proof accepted, wrong, replayed and unknown-device proofs refused, one try per socket, old resume still works, agentId, only the exact app origin added, upload CORS preflight and headers for that origin only; proof test values shared with the phone |
+| Windows setup file | start at login on and off from setup, another copy's entry left alone, a refused change reported, recognising itself on the port, opening it twice, another program on the port, the setup script's firewall and rights, one version everywhere. The setup file itself has not been installed yet (blocked, unsigned) |
+| Microsoft Store package | start at sign-in through Windows' startup setting (on, off, turned off by the person in Windows), used only by the Store version, the manifest's identity, version, startup id and ports, a wrong identity file refused; `build_store_package.py --check` has makeappx validate a real package |
+| Ads (Android) | placement, caps, the start-up ad only in time, a banner never landing on a control screen opened meanwhile, retry after a failed start, banners aside while a sheet is open |
+| Android app (Bluetooth) | descriptor parsed the way a computer does and matched to every report size (and to the native side), every key name, all printable ASCII, skipped characters, dragging, scroll direction and part-notches, zoom per system, release of held keys; e2e: pair, connect, click, type, media, Mac shortcuts, remembered mode, unsupported phones, every screen at three sizes |
+| Android app (web) | proof matches the laptop's (shared values), proof instead of resume (token never sent), fallbacks (no Web Crypto, old laptop), saved laptops by id, following a laptop to a new address, LAN-only addresses, damaged saved data, ad placement and caps, test ad ids; e2e on the Android build: discover and pair, reconnect at a new address with a proof, banners only on calm screens and upright |
 | After v1.0.0 (web) | two-finger scroll vs pinch (fails on the old rule), layout matching and messages, lock-screen mapping and WAV, links, light-mode contrast; e2e: light mode, send to laptop, pushed clipboard, call buttons, layout editor, laptops, launcher icons and app picker, lock screen; every screen at 7 sizes |
 | Phase 7 (web) | live typing diff, OS shortcuts, timer maths, URL normalising and id slugs; e2e: keys, launch (open, add, open once, delete), scenes (run, build), timer (preset, countdown, cancel, end of track), power (hold to confirm, early release does nothing), brightness, quick launch |
 | Web | WS client (pairing, resume, backoff 0.5-5s, offline queue, acks, timeouts, latency, revoke), credentials storage, device naming (vitest); resume over a real socket, wrong code from the QR link, code input rules, unpaired token (Playwright, iPhone 15 + Pixel 8) |

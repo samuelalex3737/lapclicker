@@ -1,14 +1,48 @@
 # Changelog
 
-All notable changes to LapRemote. Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to LapClicker. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### New name: LapClicker
+
+This project was called LapRemote until now. Another product already has that name, in the Microsoft
+Store and for iPhone.
+
+- Everything has the new name: the apps, the Python package (`python -m lapclicker`), the
+  `_lapclicker._tcp` network service, the `X-LapClicker-*` headers and the `LAPCLICKER_*` settings.
+  A phone and a laptop both need the new version to find each other.
+- Settings and paired phones are copied once from `~/.lapremote` to `~/.lapclicker`; the old folder
+  stays. Turning on start at login replaces the old task. Nothing that belongs to the other LapRemote
+  is touched.
+- Files sent from the phone are saved in Downloads\LapClicker.
+- The Android app has a new id, `io.github.samuelalex3737.lapclicker`, so it installs next to the
+  old test app and has to be paired again. Phones that use the browser page pair again too.
+
 ### New features
 
+- **Android app** (build it with docs/ANDROID.md). It finds laptops on the Wi-Fi by itself,
+  remembers each one by its fixed id so a new address never means pairing again, keeps its
+  pairings encrypted, and is free with ads on calm screens only. The page the laptop serves
+  stays ad-free.
+- **Bluetooth mode in the Android app**: use the phone as the laptop's Bluetooth keyboard, mouse
+  and media remote, with nothing installed on the laptop. A Wi-Fi / Bluetooth switch sits at the
+  top of every screen, and Bluetooth mode shows what Wi-Fi mode adds and how to get it.
+- **Website** (`site/`): what LapClicker is, a try-it demo, how to start, questions and the privacy
+  policy. Live at https://lapclicker.vercel.app.
+- **Windows setup file** (`scripts/build_installer.py`): Start menu entry, start at sign-in, a
+  firewall rule for the local network only, and a clean uninstall. Not signed yet: Windows Smart
+  App Control blocks it, see docs/WINDOWS_INSTALLER.md.
+- **Microsoft Store package** (`scripts/build_store_package.py`, docs/MICROSOFT_STORE.md), with start
+  at sign-in through Windows' own startup apps and the firewall ports declared. Not submitted yet.
+- Opening LapClicker a second time shows the dashboard instead of failing silently.
+- **Reconnect without the token**: the laptop sends a one-time challenge on every connection,
+  and the Android app (and the browser page in HTTPS mode) proves it holds the token without
+  sending it (`auth.challenge`, `auth.prove`). The laptop now also reports its fixed id
+  (`auth.ok.agentId`).
 - **Send to laptop and back** (More > Send to laptop): put text on the laptop clipboard, open a
   link in the laptop's browser, pull the laptop's clipboard to the phone, and send photos or files
-  (saved in Downloads\LapRemote, up to 100 MB). The tray and the dashboard can send the laptop's
+  (saved in Downloads\LapClicker, up to 100 MB). The tray and the dashboard can send the laptop's
   clipboard to the phone.
 - **Video call buttons**: Zoom, Microsoft Teams and Google Meet layouts (mute, camera, share,
   raise hand, chat, leave). When a call app is in front, the header offers them.
@@ -16,14 +50,21 @@ All notable changes to LapRemote. Versions follow [Semantic Versioning](https://
   automatically for the app in front. VLC, Spotify and YouTube layouts are included.
 - **Lock-screen controls**: play, pause, skip and seek from the phone's lock screen, with the
   title and artwork (Settings > Controls on the lock screen).
-- **Several laptops** (More > Laptops): other LapRemote laptops on the Wi-Fi, with Open, and
+- **Several laptops** (More > Laptops): other LapClicker laptops on the Wi-Fi, with Open, and
   **Wake** for one that's asleep (Wake-on-LAN).
 - **Real icons** for your shortcuts: the website's own icon or the app's Windows icon.
 - **App picker**: add an app shortcut by picking from the laptop's installed apps.
 - **Light mode**: dark stays the default; the sun and moon button at the top switches.
 - **New Wi-Fi, new code shown**: when the laptop's Wi-Fi address changes (another network, or
   a new address from the router), the dashboard opens at the pairing code, with a note on what
-  to do. This works both when LapRemote starts on a new network and while it runs.
+  to do. This works both when LapClicker starts on a new network and while it runs.
+
+- **Screen and trackpad together**: Trackpad > Screen now shows the laptop screen with a
+  trackpad under it (side by side when the phone is sideways). Tap the picture to click a
+  spot, pinch to zoom it, or use the trackpad. The mouse pointer is now drawn in the picture
+  (Windows), so you can see where it is.
+- **One way to type**: Keys has a single typing box where every keystroke goes straight to the
+  laptop. The separate Send box is gone; the modes are now Typing and Buttons.
 
 ### Fixes
 
@@ -34,12 +75,12 @@ All notable changes to LapRemote. Versions follow [Semantic Versioning](https://
 - The phone's lock-screen code can no longer crash the app on browsers without MediaMetadata.
 - Two laptops with the same computer name no longer hide each other on the network.
 - The QR code, the terminal banner and the network announcement follow a Wi-Fi change while
-  LapRemote runs. Before, they kept the old address until a restart.
-- **Start at login works again on Windows.** Windows skipped LapRemote's startup entry (the
+  LapClicker runs. Before, they kept the old address until a restart.
+- **Start at login works again on Windows.** Windows skipped LapClicker's startup entry (the
   Run registry key) at a real sign-in. It is now a Task Scheduler task that starts at sign-in,
   also on battery, never times out and restarts after a crash. Turning Start at login on moves
   an old entry over.
-- Started at login before the Wi-Fi connected, LapRemote now announces itself on the network
+- Started at login before the Wi-Fi connected, LapClicker now announces itself on the network
   once the Wi-Fi is up (other laptops and the dashboard find it without a restart).
 
 ### Windows Smart App Control
@@ -50,7 +91,7 @@ All notable changes to LapRemote. Versions follow [Semantic Versioning](https://
 ### Fits any screen
 
 - Every main screen (Now Playing in all three modes, Trackpad, Keys, Launch, More, Power, Timer,
-  Scenes, Ask LapRemote) fits without scrolling on a small phone (360 x 600), an iPhone in Safari
+  Scenes, Ask LapClicker) fits without scrolling on a small phone (360 x 600), an iPhone in Safari
   (393 x 659), a phone in Chrome (390 x 720), a big phone (430 x 860), a tablet (768 x 1024) and
   phones held sideways (780 x 360 and 640 x 320). A Playwright test checks all 7 sizes on iPhone 15
   and Pixel 8 emulation.
@@ -76,7 +117,7 @@ docs/PLATFORM_MATRIX.md). Real-phone checks are listed in each phase report.
   phone gets a fresh read when it connects. Idle CPU with no phone went from 4.0% to 0.7% of one core.
 - Phone app split into chunks: the tabs other than Now Playing load on demand and are prefetched
   when the app is idle; libraries get their own cacheable chunks. Largest chunk 211 kB (was 604 kB).
-- A busy port gives a clear message ("port 7777 is already in use. Is LapRemote already running?").
+- A busy port gives a clear message ("port 7777 is already in use. Is LapClicker already running?").
 - A broken `devices.json` is moved aside and the agent starts with no devices (fails closed).
 - `scripts/measure.py`: `moves` (input rate and backlog) and `idle --home` (with a phone connected).
 - SECURITY.md: threat model, audited list of every program the agent can start, residual risks.
@@ -98,11 +139,11 @@ docs/PLATFORM_MATRIX.md). Real-phone checks are listed in each phase report.
 - First run: the dashboard opens with a short pairing guide while no phone is paired.
 - `scripts/build_agent.py` builds a one-folder PyInstaller app with the web build, the dashboard
   and the default shortcuts and scenes inside.
-- Tests no longer leak `LAPREMOTE_PORT` / `LAPREMOTE_HTTPS` between test cases.
+- Tests no longer leak `LAPCLICKER_PORT` / `LAPCLICKER_HTTPS` between test cases.
 
 ### Phase 8 - AI commands and secure-context features
 
-- AI assistant (More > Ask LapRemote):
+- AI assistant (More > Ask LapClicker):
   - providers: Ollama on the laptop (default, `qwen2.5:7b` on 16 GB or more, `qwen2.5:3b` below),
     plus optional Groq and Gemini free tiers with keys from environment variables
   - the system prompt is generated from the protocol's action allowlist plus a short laptop summary
@@ -128,11 +169,11 @@ docs/PLATFORM_MATRIX.md). Real-phone checks are listed in each phase report.
   - quick keys including OS-aware Start, Spotlight or Activities, and arrows
   - common shortcuts with Cmd on macOS, and a combo builder (modifiers, then a key)
 - Launcher:
-  - `~/.lapremote/shortcuts.json` seeded with Netflix, YouTube, YouTube Music, Prime Video and Spotify
+  - `~/.lapclicker/shortcuts.json` seeded with Netflix, YouTube, YouTube Music, Prime Video and Spotify
   - URLs (http/https only) open in the preferred browser, Brave first
   - apps open only from validated, stored paths or bundle ids, never with arguments
   - add, edit, reorder and delete from the phone; "Open a website" sheet with Open once or Save and open
-- Scenes: `~/.lapremote/scenes.json` seeded with Movie Night and Focus Music. Steps run in the
+- Scenes: `~/.lapclicker/scenes.json` seeded with Movie Night and Focus Music. Steps run in the
   background with a toast at the end naming any failed step. Editor on the phone.
 - Sleep timer:
   - presets of 15/30/45/60/90 minutes, or the end of the current track (disabled when the length is unknown)
@@ -270,17 +311,17 @@ docs/PLATFORM_MATRIX.md). Real-phone checks are listed in each phase report.
 - Web: `protocol.ts` zod mirror with sync tests against PROTOCOL.md and the schema. WebSocket
   client with pairing, resume, 0.5-5s backoff, offline queue and latency pings. Pairing screen
   with friendly errors. Devices screen for owners.
-- mDNS: `_lapremote._tcp` and `lapremote.local`. zeroconf is built in its pure-Python mode
+- mDNS: `_lapclicker._tcp` and `lapclicker.local`. zeroconf is built in its pure-Python mode
   because Smart App Control blocks its compiled extension.
-- JSON-lines command log in `~/.lapremote/logs/agent.log` (5 x 1MB). Tokens, codes and typed text
+- JSON-lines command log in `~/.lapclicker/logs/agent.log` (5 x 1MB). Tokens, codes and typed text
   are never logged. Access logs are off because they would record `?pair=` codes.
 - `GET /api/health` now returns only `{ok, version, uptime}`.
-- `scripts/build_web.py` builds the Remote app into `agent/lapremote/static/`.
+- `scripts/build_web.py` builds the Remote app into `agent/lapclicker/static/`.
 
 ### Phase 0 - Recon and scaffold
 
-- Agent package (`python -m lapremote`) on Python 3.12, managed by uv with a committed `uv.lock`.
-- `config.py`: `~/.lapremote/config.json` with the spec defaults, validation, atomic saves, and a
+- Agent package (`python -m lapclicker`) on Python 3.12, managed by uv with a committed `uv.lock`.
+- `config.py`: `~/.lapclicker/config.json` with the spec defaults, validation, atomic saves, and a
   friendly error instead of overwriting a broken file.
 - `system/platform_info.py`: OS, version, media CLI (`media-control` / `playerctl`) and Linux display
   server detection.

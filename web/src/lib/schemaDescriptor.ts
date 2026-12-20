@@ -1,7 +1,7 @@
 /**
  * Normalises a JSON Schema into the same structure protocol.py writes to
  * shared/protocol.schema.json, so the zod mirror can be compared field by field.
- * Mirrors `_normalise` in agent/lapremote/protocol.py.
+ * Mirrors `_normalise` in agent/lapclicker/protocol.py.
  */
 import { z } from 'zod'
 import { agentPayloads, CLIENT_RULES, clientPayloads, PROTOCOL_VERSION } from './protocol.ts'

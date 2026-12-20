@@ -1,7 +1,7 @@
 [project]
-name = "lapremote"
-version = "1.0.0"
-description = "LapRemote agent - control your laptop from your phone"
+name = "lapclicker"
+version = "1.1.0"
+description = "LapClicker agent - control your laptop from your phone"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
 dependencies = [
@@ -21,6 +21,7 @@ dependencies = [
     "qrcode>=8.2",
     "screen-brightness-control>=0.27.2 ; sys_platform != 'darwin'",
     "uvicorn[standard]>=0.54.0",
+    "winrt-windows-applicationmodel>=4!10.0.28000.2957 ; sys_platform == 'win32'",
     "winrt-windows-foundation>=4!10.0.28000.2957 ; sys_platform == 'win32'",
     "winrt-windows-foundation-collections>=4!10.0.28000.2957 ; sys_platform == 'win32'",
     "winrt-windows-media-control>=4!10.0.28000.2957 ; sys_platform == 'win32'",
@@ -29,14 +30,14 @@ dependencies = [
 ]
 
 [project.scripts]
-lapremote = "lapremote.__main__:main"
+lapclicker = "lapclicker.__main__:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["lapremote"]
+packages = ["lapclicker"]
 
 [dependency-groups]
 dev = [
@@ -55,7 +56,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["lapremote/static"]
+extend-exclude = ["lapclicker/static"]
 
 [tool.ruff.lint]
 select = [
@@ -74,9 +75,9 @@ allow-star-arg-any = true
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "ANN", "PLR2004", "S104", "S105", "S106", "S108"]
 # WinRT and COM objects are dynamically typed.
-"lapremote/media/windows.py" = ["ANN401"]
-"lapremote/system/volume.py" = ["ANN401"]
-"lapremote/preview/capture.py" = ["ANN401"]
+"lapclicker/media/windows.py" = ["ANN401"]
+"lapclicker/system/volume.py" = ["ANN401"]
+"lapclicker/preview/capture.py" = ["ANN401"]
 # make_app mirrors create_app's keyword knobs.
 "tests/wsclient.py" = ["PLR0913"]
 
@@ -85,7 +86,7 @@ python_version = "3.12"
 strict = true
 warn_unreachable = true
 plugins = ["pydantic.mypy"]
-files = ["lapremote", "tests", "../scripts"]
+files = ["lapclicker", "tests", "../scripts"]
 
 [[tool.mypy.overrides]]
 # No type information is published for these packages.

@@ -1,12 +1,12 @@
-# LapRemote demo script (about 5 minutes)
+# LapClicker demo script (about 5 minutes)
 
 A walkthrough that shows every main feature in a natural order. Each step says what to do and
 what the audience should see.
 
 ## Before you start
 
-- Laptop and phone on the same Wi-Fi. LapRemote running (`cd agent && uv run python -m lapremote`
-  or `LapRemote.exe`).
+- Laptop and phone on the same Wi-Fi. LapClicker running (`cd agent && uv run python -m lapclicker`
+  or `LapClicker.exe`).
 - Spotify (or any music app) playing a song, and a browser with Netflix or YouTube in a tab.
 - Optional: Ollama running with the model pulled (for step 7), HTTPS set up (for step 8).
 - To show the phone on a screen, use screen mirroring or a camera.
@@ -49,9 +49,9 @@ what the audience should see.
    Untick it again.
 3. Dashboard > Devices: show the phone, its role, and the Remove button.
 
-## 7. Ask LapRemote (45 s, needs Ollama)
+## 7. Ask LapClicker (45 s, needs Ollama)
 
-1. More > Ask LapRemote. Tap the suggestion "Pause everything": both players pause, each step
+1. More > Ask LapClicker. Tap the suggestion "Pause everything": both players pause, each step
    gets a check mark.
 2. Type "next episode and volume 30".
 3. Type "lock my laptop": a sheet asks "Do this on your laptop?". Tap Cancel.
@@ -61,7 +61,7 @@ what the audience should see.
 ## 8. HTTPS extras (30 s, optional)
 
 1. Open the remote through HTTPS (see docs/HTTPS.md).
-2. Ask LapRemote now has a mic button: say "volume 20".
+2. Ask LapClicker now has a mic button: say "volume 20".
 3. Trackpad > Air mouse: hold the button and point the phone to move the cursor.
 
 ## Wrap up

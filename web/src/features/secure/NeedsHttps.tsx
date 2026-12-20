@@ -23,7 +23,7 @@ export function NeedsHttps({ feature }: { feature: string }) {
         </li>
         <li>
           <span className="font-medium text-[var(--color-text)]">mkcert.</span> Make a certificate for the laptop, add it to{' '}
-          <code className="rounded bg-[var(--color-bg-raised)] px-1">config.json</code> and start LapRemote with{' '}
+          <code className="rounded bg-[var(--color-bg-raised)] px-1">config.json</code> and start LapClicker with{' '}
           <code className="rounded bg-[var(--color-bg-raised)] px-1">--https</code>.
         </li>
       </ol>

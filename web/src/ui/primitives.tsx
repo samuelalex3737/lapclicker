@@ -106,7 +106,7 @@ export function SegmentedControl<T extends string>(props: {
                 className="absolute inset-0 -z-10 rounded-full bg-[var(--color-text)]"
               />
             )}
-            <span className={active ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-secondary)]'}>
+            <span className={`trim-text ${active ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-secondary)]'}`}>
               {option.label}
             </span>
           </button>
@@ -131,10 +131,10 @@ export function ListRow(props: {
           {props.icon}
         </span>
       )}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-base font-medium">{props.title}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-[9px]">
+        <span className="trim-text truncate text-base font-medium">{props.title}</span>
         {props.subtitle !== undefined && (
-          <span className="truncate text-sm text-[var(--color-text-secondary)]">{props.subtitle}</span>
+          <span className="trim-text truncate text-sm text-[var(--color-text-secondary)]">{props.subtitle}</span>
         )}
       </span>
       {props.trailing}

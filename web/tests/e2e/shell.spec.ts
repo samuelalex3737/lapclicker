@@ -24,7 +24,7 @@ for (const tab of TABS) {
 test('More: every sub-screen opens and goes back', async ({ page }, testInfo) => {
   await openPaired(page)
   await openTab(page, 'More')
-  for (const name of ['Scenes', 'Sleep timer', 'Power', 'Ask LapRemote', 'Devices', 'Settings']) {
+  for (const name of ['Scenes', 'Sleep timer', 'Power', 'Ask LapClicker', 'Devices', 'Settings']) {
     await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
     await expectNoHorizontalScroll(page)
@@ -87,7 +87,7 @@ test('first connection that fails shows the offline splash with a retry', async 
     await ws.close({ code: 4000, reason: 'test: agent unreachable' })
   })
   await openPairedNoWait(page)
-  await expect(page.getByText("Can't reach your laptop. Is it on the same Wi-Fi?")).toBeVisible()
+  await expect(page.getByText("Can't reach your laptop. Is LapClicker running on it, on the same Wi-Fi?")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Try now' })).toBeVisible()
 })
 
@@ -129,7 +129,7 @@ test('the PWA manifest and iOS meta tags are in place', async ({ page, request }
 
 async function openPairedNoWait(page: import('@playwright/test').Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('lapremote.credentials.v1', JSON.stringify({ deviceId: 'x', token: 'y' }))
+    localStorage.setItem('lapclicker.credentials.v1', JSON.stringify({ deviceId: 'x', token: 'y' }))
   })
   await page.goto('/')
 }

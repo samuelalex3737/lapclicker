@@ -81,11 +81,12 @@ export function PresentationView() {
         Next slide
         <ChevronRight className="h-8 w-8" aria-hidden="true" />
       </button>
+      {/* Sideways the column is narrow: the labels alone, so neither button grows taller. */}
       <div className="flex gap-3">
         <Button
           size="lg"
           className="flex-1"
-          icon={<ChevronLeft className="h-5 w-5" aria-hidden="true" />}
+          icon={<ChevronLeft className="h-5 w-5 land:hidden" aria-hidden="true" />}
           onClick={() => {
             press(PRESENTATION_KEYS.previous)
           }}
@@ -95,7 +96,7 @@ export function PresentationView() {
         <Button
           size="lg"
           className="flex-1"
-          icon={<Square className="h-5 w-5" aria-hidden="true" />}
+          icon={<Square className="h-5 w-5 land:hidden" aria-hidden="true" />}
           onClick={() => {
             press(PRESENTATION_KEYS.blank)
           }}

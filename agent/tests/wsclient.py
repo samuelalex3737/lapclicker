@@ -13,22 +13,23 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 
-from lapremote.ai.providers import ChatProvider
-from lapremote.apps import AppSource
-from lapremote.autostart import Autostart
-from lapremote.clipboard import ClipboardBackend
-from lapremote.config import Config
-from lapremote.core import Agent
-from lapremote.input.service import InputDevices, detect_input_devices
-from lapremote.media.base import MediaBackend, NoSessionBackend
-from lapremote.preview.capture import Grabber
-from lapremote.security.ratelimit import Limits
-from lapremote.server import create_app
-from lapremote.shortcuts import IconFetcher, Launcher
-from lapremote.system.brightness import BrightnessBackend
-from lapremote.system.context import ForegroundReader
-from lapremote.system.power import PowerBackend
-from lapremote.system.volume import VolumeBackend
+from lapclicker.ai.providers import ChatProvider
+from lapclicker.apps import AppSource
+from lapclicker.autostart import Autostart
+from lapclicker.clipboard import ClipboardBackend
+from lapclicker.config import Config
+from lapclicker.core import Agent
+from lapclicker.input.service import InputDevices, detect_input_devices
+from lapclicker.media.base import MediaBackend, NoSessionBackend
+from lapclicker.preview.capture import Grabber
+from lapclicker.security.pairing import auth_proof, hash_token
+from lapclicker.security.ratelimit import Limits
+from lapclicker.server import create_app
+from lapclicker.shortcuts import IconFetcher, Launcher
+from lapclicker.system.brightness import BrightnessBackend
+from lapclicker.system.context import ForegroundReader
+from lapclicker.system.power import PowerBackend
+from lapclicker.system.volume import VolumeBackend
 
 from .fakes import (
     FakeApps,
@@ -109,11 +110,15 @@ def agent_of(app: FastAPI) -> Agent:
 
 
 class Phone:
-    """A fake phone speaking the LapRemote protocol over a TestClient WebSocket."""
+    """A fake phone speaking the LapClicker protocol over a TestClient WebSocket."""
 
     def __init__(self, ws: WebSocketTestSession) -> None:
         self.ws = ws
         self._ids = itertools.count(1)
+        # Every socket starts with the agent's auth.challenge (the nonce for auth.prove).
+        first: dict[str, Any] = ws.receive_json()
+        assert first["type"] == "auth.challenge", first
+        self.challenge: str = first["payload"]["nonce"]
 
     def send(self, type_: str, payload: dict[str, Any] | None = None) -> str:
         msg_id = f"c{next(self._ids)}"
@@ -165,6 +170,18 @@ class Phone:
     def resume(self, device_id: str, token: str) -> dict[str, Any]:
         self.send("auth.resume", {"deviceId": device_id, "token": token})
         return self.recv()
+
+    def prove(self, device_id: str, token: str, nonce: str | None = None) -> dict[str, Any]:
+        """Reconnect the way the Android app does: an HMAC over the nonce, never the token."""
+        self.send(
+            "auth.prove",
+            {"deviceId": device_id, "proof": proof_for(token, nonce or self.challenge)},
+        )
+        return self.recv()
+
+
+def proof_for(token: str, nonce: str) -> str:
+    return auth_proof(hash_token(token), nonce)
 
 
 @contextmanager

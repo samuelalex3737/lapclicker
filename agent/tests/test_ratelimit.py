@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from lapremote.security.ratelimit import Limits, SlidingWindowLimiter, TokenBucket
+from lapclicker.security.ratelimit import Limits, SlidingWindowLimiter, TokenBucket
 
 
 class FakeClock:

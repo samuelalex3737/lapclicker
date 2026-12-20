@@ -1,4 +1,4 @@
-"""Build the Remote web app into agent/lapremote/static/ (served by the agent).
+"""Build the Remote web app into agent/lapclicker/static/ (served by the agent).
 
 uv run --project agent python scripts/build_web.py
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
-OUT_DIR = ROOT / "agent" / "lapremote" / "static"
+OUT_DIR = ROOT / "agent" / "lapclicker" / "static"
 
 
 def main() -> int:

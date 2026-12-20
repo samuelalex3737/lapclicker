@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from lapremote.system.platform_info import (
+from lapclicker.system.platform_info import (
     UnsupportedPlatformError,
     detect_display_server,
     detect_media_cli,

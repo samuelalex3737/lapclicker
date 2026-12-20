@@ -17,20 +17,20 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from lapremote.apps import store_app_id
-from lapremote.config import Config
-from lapremote.core import Agent
-from lapremote.layouts import default_layouts
-from lapremote.peers import PeerService, magic_packet, normalise_mac, sighting_from
-from lapremote.protocol import AppInfo
-from lapremote.site_icons import (
+from lapclicker.apps import store_app_id
+from lapclicker.config import Config
+from lapclicker.core import Agent
+from lapclicker.layouts import default_layouts
+from lapclicker.peers import PeerService, magic_packet, normalise_mac, sighting_from
+from lapclicker.protocol import AppInfo
+from lapclicker.site_icons import (
     BlockedHostError,
     check_public,
     decode_icon,
     fetch_site_icon,
     icon_links,
 )
-from lapremote.upload import clean_name, free_path
+from lapclicker.upload import clean_name, free_path
 
 from .fakes import FakeApps, FakeClipboard, FakeLauncher
 from .wsclient import ORIGIN, Phone, agent_of, make_app, pair_new, phone
@@ -370,9 +370,9 @@ def upload(
     client: TestClient, device: tuple[str, str], body: bytes, name: str, **headers: str
 ) -> httpx.Response:
     base = {
-        "X-LapRemote-Device": device[0],
+        "X-LapClicker-Device": device[0],
         "Authorization": f"Bearer {device[1]}",
-        "X-LapRemote-Filename": name,
+        "X-LapClicker-Filename": name,
         "Origin": ORIGIN,
     }
     response: httpx.Response = client.post("/api/upload", content=body, headers={**base, **headers})
@@ -380,7 +380,7 @@ def upload(
 
 
 def test_upload_saves_to_the_folder_with_safe_names(isolated_home: Path, tmp_path: Path) -> None:
-    folder = tmp_path / "Downloads" / "LapRemote"
+    folder = tmp_path / "Downloads" / "LapClicker"
     app = make_app(isolated_home, upload_folder=folder)
     with TestClient(app) as client:
         owner, guest = owner_and_guest(client, app)
@@ -577,7 +577,7 @@ def test_peers_are_listed_remembered_and_woken(isolated_home: Path) -> None:
 def test_send_clipboard_from_the_dashboard(isolated_home: Path) -> None:
     clipboard = FakeClipboard("dashboard text")
     app = make_app(isolated_home, clipboard=clipboard)
-    write = {"X-LapRemote-Desktop": "1", "Origin": "http://127.0.0.1:7777"}
+    write = {"X-LapClicker-Desktop": "1", "Origin": "http://127.0.0.1:7777"}
     with TestClient(app) as client:
         local = TestClient(app, base_url="http://127.0.0.1:7777", client=("127.0.0.1", 5000))
         none_yet = local.post("/desktop/api/clipboard/send", headers=write)

@@ -69,9 +69,9 @@ test('send to laptop: text, links, the laptop clipboard and files', async ({ pag
   await page.getByLabel('Files to send').setInputFiles({ name: 'holiday photo.png', mimeType: 'image/png', buffer: Buffer.from([1, 2, 3, 4]) })
   await expect(page.getByRole('list', { name: 'Sent files' })).toContainText('Sent')
   expect(uploads).toHaveLength(1)
-  expect(uploads[0]?.headers['x-lapremote-device']).toBe('fake')
+  expect(uploads[0]?.headers['x-lapclicker-device']).toBe('fake')
   expect(uploads[0]?.headers.authorization).toBe('Bearer fake-token')
-  expect(uploads[0]?.headers['x-lapremote-filename']).toBe('holiday%20photo.png')
+  expect(uploads[0]?.headers['x-lapclicker-filename']).toBe('holiday%20photo.png')
   // WebKit doesn't expose a file request's body to Playwright; the bytes are checked on Chromium.
   if (browserName === 'chromium') expect(uploads[0]?.size).toBe(4)
   // Credentials never go in the address.

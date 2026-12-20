@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { asLink, copyToPhone } from '../../lib/copy.ts'
 import { uploadFile } from '../../lib/upload.ts'
 import { RequestError } from '../../lib/ws.ts'
-import { client, readLaptopClipboard, useConnection } from '../../store/remote.ts'
+import { client, readLaptopClipboard, uploadTarget, useConnection } from '../../store/remote.ts'
 import { useUi } from '../../store/ui.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Card } from '../../ui/primitives.tsx'
@@ -79,9 +79,13 @@ export function SendScreen() {
       const update = (patch: Partial<Sent>) => {
         setFiles((cur) => cur.map((f) => (f.id === id ? { ...f, ...patch } : f)))
       }
-      void uploadFile(file, (progress) => {
-        update({ progress })
-      }).then((result) => {
+      void uploadFile(
+        file,
+        (progress) => {
+          update({ progress })
+        },
+        uploadTarget(),
+      ).then((result) => {
         if (result.ok) update({ status: 'done', progress: 1, detail: `Saved as ${result.name ?? file.name}` })
         else update({ status: 'failed', detail: result.error ?? 'Not sent.' })
       })
@@ -104,12 +108,13 @@ export function SendScreen() {
             className="min-h-20 w-full resize-none rounded-[var(--radius-control)] bg-[var(--color-bg-raised)] px-3 py-2 text-base ring-1 ring-inset ring-[var(--color-line)] outline-none placeholder:text-[var(--color-text-tertiary)] focus:ring-2 focus:ring-[var(--color-accent)] land:min-h-16"
           />
         </label>
+        {/* Sideways each button is narrow: the label alone fits, centred on up to two lines. */}
         <div className="flex gap-2">
           <Button
             className="flex-1"
             variant="primary"
             disabled={text === ''}
-            icon={<ClipboardPaste className="h-4 w-4" aria-hidden="true" />}
+            icon={<ClipboardPaste className="h-4 w-4 land:hidden" aria-hidden="true" />}
             onClick={pasteOnLaptop}
           >
             Copy to laptop
@@ -117,7 +122,7 @@ export function SendScreen() {
           <Button
             className="flex-1"
             disabled={link === null}
-            icon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
+            icon={<ExternalLink className="h-4 w-4 land:hidden" aria-hidden="true" />}
             onClick={openOnLaptop}
           >
             Open link
@@ -161,12 +166,12 @@ export function SendScreen() {
           <div className="flex gap-2">
             <Button
               className="flex-1"
-              icon={<ImageIcon className="h-4 w-4" aria-hidden="true" />}
+              icon={<ImageIcon className="h-4 w-4 land:hidden" aria-hidden="true" />}
               onClick={() => photos.current?.click()}
             >
               Send photos
             </Button>
-            <Button className="flex-1" icon={<FileUp className="h-4 w-4" aria-hidden="true" />} onClick={() => anyFile.current?.click()}>
+            <Button className="flex-1" icon={<FileUp className="h-4 w-4 land:hidden" aria-hidden="true" />} onClick={() => anyFile.current?.click()}>
               Send files
             </Button>
           </div>
@@ -193,7 +198,7 @@ export function SendScreen() {
               e.target.value = ''
             }}
           />
-          <p className="text-xs text-[var(--color-text-tertiary)]">Saved in Downloads\LapRemote on the laptop. Up to 100 MB each.</p>
+          <p className="text-xs text-[var(--color-text-tertiary)]">Saved in Downloads\LapClicker on the laptop. Up to 100 MB each.</p>
           {files.length > 0 && (
             <ul className="flex flex-col gap-1.5" aria-label="Sent files">
               {files.map((f) => (

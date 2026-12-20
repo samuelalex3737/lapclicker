@@ -1,5 +1,6 @@
 import { LogOut } from 'lucide-react'
 import { useState } from 'react'
+import { ads } from '../../ads/ads.ts'
 import { client, useConnection } from '../../store/remote.ts'
 import { Button } from '../../ui/Button.tsx'
 import { useUi } from '../../store/ui.ts'
@@ -72,7 +73,17 @@ export function SettingsScreen() {
       >
         {confirmForget ? 'Tap again to forget this laptop' : 'Forget this laptop on this phone'}
       </Button>
-      <p className="text-center text-xs text-[var(--color-text-tertiary)]">LapRemote {__APP_VERSION__}</p>
+      {__ANDROID__ && ads.privacyOptionsRequired() && (
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void ads.showPrivacyOptions()
+          }}
+        >
+          Ad privacy choices
+        </Button>
+      )}
+      <p className="text-center text-xs text-[var(--color-text-tertiary)]">LapClicker {__APP_VERSION__}{__ANDROID__ ? ' for Android' : ''}</p>
     </div>
   )
 }

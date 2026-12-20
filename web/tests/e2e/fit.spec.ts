@@ -59,8 +59,8 @@ async function fits(
 
 for (const size of SIZES) {
   test(`every main screen fits without scrolling: ${size.name} (${String(size.width)}x${String(size.height)})`, async ({ page }, testInfo) => {
-  // Eleven screens with a screenshot each: more than the default 30 s under a full parallel run.
-  test.setTimeout(120_000)
+  // Sixteen screens with a screenshot each: far more than the default 30 s under a full run.
+  test.setTimeout(240_000)
   await page.setViewportSize({ width: size.width, height: size.height })
   await start(page)
   await fits(page, 'now-music', testInfo, size.name)
@@ -71,11 +71,20 @@ for (const size of SIZES) {
   await fits(page, 'now-slides', testInfo, size.name)
   await tab(page, 'Trackpad')
   await fits(page, 'trackpad', testInfo, size.name)
+  await page.getByRole('radio', { name: 'Screen' }).click()
+  await expect(page.getByRole('img', { name: 'Laptop screen' })).toBeVisible()
+  await fits(page, 'screen-and-trackpad', testInfo, size.name)
+  // Both halves must stay usable: a real picture and room to swipe.
+  const picture = await page.getByTestId('screen-preview').boundingBox()
+  const pad = await page.getByTestId('trackpad-surface').boundingBox()
+  expect.soft(picture?.height ?? 0, 'screen picture height').toBeGreaterThan(110)
+  expect.soft(pad?.height ?? 0, 'trackpad height').toBeGreaterThan(100)
+  await page.getByRole('radio', { name: 'Trackpad' }).click()
   await tab(page, 'Keys')
   await fits(page, 'keys', testInfo, size.name)
   await page.getByRole('radio', { name: 'Buttons' }).click()
   await fits(page, 'keys-buttons', testInfo, size.name)
-  await page.getByRole('radio', { name: 'Send' }).click()
+  await page.getByRole('radio', { name: 'Typing' }).click()
   await tab(page, 'Launch')
   await fits(page, 'launch', testInfo, size.name)
   await tab(page, 'More')
@@ -86,7 +95,7 @@ for (const size of SIZES) {
   await fits(page, 'timer', testInfo, size.name)
   await more(page, /^Scenes/)
   await fits(page, 'scenes', testInfo, size.name)
-  await more(page, /^Ask LapRemote/)
+  await more(page, /^Ask LapClicker/)
   await fits(page, 'ai', testInfo, size.name)
   await more(page, /^Send to laptop/)
   await fits(page, 'send', testInfo, size.name)

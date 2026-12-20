@@ -325,7 +325,8 @@ export function LaunchTab() {
                       }}
                     >
                       <ShortcutIcon shortcut={s} />
-                      <span className="line-clamp-2 w-full text-center text-sm leading-tight font-medium">{s.name}</span>
+                      {/* Chrome can't centre a label limited to two lines exactly, so only long names get the limit. */}
+                      <span className={`w-full text-center text-sm leading-tight font-medium break-words ${s.name.length > 24 ? 'line-clamp-2' : ''}`}>{s.name}</span>
                     </button>
                   )}
                 </li>

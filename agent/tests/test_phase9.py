@@ -17,9 +17,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from lapremote import __main__ as entry
-from lapremote.autostart import (
+from lapclicker import __main__ as entry
+from lapclicker.autostart import (
     APP_NAME,
+    OLD_NAME,
     RUN_KEY,
     LinuxAutostart,
     MacAutostart,
@@ -29,16 +30,17 @@ from lapremote.autostart import (
     run_schtasks,
     task_matches,
     task_xml,
+    windows_command_line,
 )
-from lapremote.config import load_config
-from lapremote.tray import TrayController, menu_entries, tray_image
+from lapclicker.config import load_config
+from lapclicker.tray import TrayController, menu_entries, tray_image
 
 from .fakes import FakeAutostart
 from .test_input import recorder_devices
 from .wsclient import agent_of, make_app, pair_new, phone
 
 LOCAL = {"base_url": "http://127.0.0.1:7777", "client": ("127.0.0.1", 50123)}
-WRITE = {"X-LapRemote-Desktop": "1", "Origin": "http://127.0.0.1:7777"}
+WRITE = {"X-LapClicker-Desktop": "1", "Origin": "http://127.0.0.1:7777"}
 
 
 @contextmanager
@@ -116,7 +118,7 @@ def test_dashboard_changes_need_the_header_and_a_local_origin(isolated_home: Pat
     with running(app) as (_client, local):
         before = agent_of(app).pairing.current()[0]
         assert local.post("/desktop/api/pair/regenerate").status_code == 403
-        foreign = {"X-LapRemote-Desktop": "1", "Origin": "https://evil.example"}
+        foreign = {"X-LapClicker-Desktop": "1", "Origin": "https://evil.example"}
         assert local.post("/desktop/api/pair/regenerate", headers=foreign).status_code == 403
         assert agent_of(app).pairing.current()[0] == before
         assert local.post("/desktop/api/pair/regenerate", headers=WRITE).json() == {"ok": True}
@@ -196,7 +198,7 @@ def test_dashboard_autostart_and_settings(isolated_home: Path) -> None:
         )
         assert saved.json() == {
             "ok": True,
-            "message": "Saved. Restart LapRemote to use the new settings.",
+            "message": "Saved. Restart LapClicker to use the new settings.",
         }
         bad = local.post("/desktop/api/settings", json={"previewFps": 99}, headers=WRITE)
         assert bad.json() == {"error": "One of those values isn't allowed."}
@@ -247,25 +249,24 @@ class FakeScheduler:
         if action == "/delete":
             del self.tasks[name]
             return 0, "SUCCESS\r\n"
-        return 0, self.tasks[name] if "/xml" in args else "LapRemote  Ready\r\n"
+        return 0, self.tasks[name] if "/xml" in args else "LapClicker  Ready\r\n"
 
 
-PROGRAM = r"C:\Program Files\LapRemote\pythonw.exe"
+PROGRAM = r"C:\Program Files\LapClicker\pythonw.exe"
 
 
 def test_windows_autostart_is_a_sign_in_task() -> None:
     scheduler = FakeScheduler()
     registry = FakeRegistry()
     # Left over from older versions: removed so it can't start a second copy.
-    registry.set(RUN_KEY, APP_NAME, "old command")
-    auto = WindowsAutostart(
-        [PROGRAM, "-m", "lapremote"], run=scheduler, registry=registry, user=r"LAPTOP\sam & co"
-    )
+    command = [PROGRAM, "-m", "lapclicker"]
+    registry.set(RUN_KEY, OLD_NAME, windows_command_line([PROGRAM, "-m", "lapremote"]))
+    auto = WindowsAutostart(command, run=scheduler, registry=registry, user=r"LAPTOP\sam & co")
     assert auto.is_enabled() is False
     auto.enable()
     xml = scheduler.tasks[APP_NAME]
     assert f"<Command>{PROGRAM}</Command>" in xml
-    assert "<Arguments>-m lapremote</Arguments>" in xml
+    assert "<Arguments>-m lapclicker</Arguments>" in xml
     assert r"<UserId>LAPTOP\sam &amp; co</UserId>" in xml  # escaped, only this person
     assert "<LogonType>InteractiveToken</LogonType>" in xml  # in the session: tray icon shows
     assert "<RunLevel>LeastPrivilege</RunLevel>" in xml  # never as administrator
@@ -273,7 +274,7 @@ def test_windows_autostart_is_a_sign_in_task() -> None:
     assert "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>" in xml
     assert "<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>" in xml  # never stopped after 72 h
     assert "<RestartOnFailure>" in xml
-    assert registry.get(RUN_KEY, APP_NAME) is None
+    assert registry.get(RUN_KEY, OLD_NAME) is None
     assert auto.is_enabled() is True
     auto.disable()
     assert APP_NAME not in scheduler.tasks
@@ -285,7 +286,7 @@ def test_windows_autostart_notices_changes_made_in_task_scheduler() -> None:
     scheduler = FakeScheduler()
     now = [0.0]
     auto = WindowsAutostart(
-        [PROGRAM, "-m", "lapremote"], run=scheduler, user=r"LAPTOP\sam", clock=lambda: now[0]
+        [PROGRAM, "-m", "lapclicker"], run=scheduler, user=r"LAPTOP\sam", clock=lambda: now[0]
     )
     auto.enable()
     assert auto.is_enabled() is True
@@ -298,48 +299,77 @@ def test_windows_autostart_notices_changes_made_in_task_scheduler() -> None:
     )
     now[0] += 31
     assert auto.is_enabled() is False
-    # A task for another copy of LapRemote (another folder) doesn't count as this one.
-    other = WindowsAutostart([r"D:\Other\pythonw.exe", "-m", "lapremote"], run=scheduler)
+    # A task for another copy of LapClicker (another folder) doesn't count as this one.
+    other = WindowsAutostart([r"D:\Other\pythonw.exe", "-m", "lapclicker"], run=scheduler)
     auto.enable()
     assert other.is_enabled() is False
 
 
+def test_the_task_from_before_the_new_name_is_replaced() -> None:
+    scheduler = FakeScheduler()
+    old_task = task_xml([PROGRAM, "-m", "lapremote"], r"LAPTOP\sam")
+    scheduler.tasks[OLD_NAME] = old_task
+    auto = WindowsAutostart([PROGRAM, "-m", "lapclicker"], run=scheduler, user=r"LAPTOP\sam")
+    assert auto.is_enabled() is False  # it starts the old program, not this one
+    auto.enable()
+    assert set(scheduler.tasks) == {APP_NAME}  # one task, so only one copy starts
+    scheduler.tasks[OLD_NAME] = old_task
+    auto.disable()
+    assert scheduler.tasks == {}
+
+
+def test_the_other_product_called_lapremote_is_left_alone() -> None:
+    scheduler = FakeScheduler()
+    registry = FakeRegistry()
+    theirs = task_xml([r"C:\Program Files\LapRemote\LapRemote.exe"], r"LAPTOP\sam")
+    scheduler.tasks[OLD_NAME] = theirs
+    registry.set(RUN_KEY, OLD_NAME, "their command")
+    auto = WindowsAutostart(
+        [PROGRAM, "-m", "lapclicker"], run=scheduler, registry=registry, user=r"LAPTOP\sam"
+    )
+    assert auto.is_enabled() is False
+    auto.enable()
+    auto.disable()
+    assert scheduler.tasks == {OLD_NAME: theirs}
+    assert registry.get(RUN_KEY, OLD_NAME) == "their command"
+
+
 def test_windows_autostart_reports_a_failure() -> None:
     registry = FakeRegistry()
-    registry.set(RUN_KEY, APP_NAME, "old command")
+    registry.set(RUN_KEY, OLD_NAME, windows_command_line([PROGRAM]))
     auto = WindowsAutostart(
         [PROGRAM], run=FakeScheduler(fail_create=True), registry=registry, user=r"LAPTOP\sam"
     )
     with pytest.raises(OSError, match="Access is denied"):
         auto.enable()
     # Nothing half done: the old way still starts it.
-    assert registry.get(RUN_KEY, APP_NAME) == "old command"
+    assert registry.get(RUN_KEY, OLD_NAME) == windows_command_line([PROGRAM])
     assert "<Arguments></Arguments>" in task_xml([PROGRAM], r"LAPTOP\sam")
 
 
 def test_task_output_that_is_not_ours_is_not_enabled() -> None:
     assert task_matches("", [PROGRAM]) is False
     assert task_matches("<Task><broken", [PROGRAM]) is False
-    xml = task_xml([PROGRAM, "-m", "lapremote"], r"LAPTOP\sam")
-    assert task_matches(xml, [PROGRAM, "-m", "lapremote"]) is True
-    assert task_matches(xml, [r"D:\Other\pythonw.exe", "-m", "lapremote"]) is False
+    xml = task_xml([PROGRAM, "-m", "lapclicker"], r"LAPTOP\sam")
+    assert task_matches(xml, [PROGRAM, "-m", "lapclicker"]) is True
+    assert task_matches(xml, [r"D:\Other\pythonw.exe", "-m", "lapclicker"]) is False
     assert task_matches(xml, [PROGRAM, "-m", "other"]) is False
 
 
 def test_mac_and_linux_autostart_files(tmp_path: Path) -> None:
-    mac = MacAutostart(tmp_path / "LaunchAgents", ["/Applications/LapRemote.app/LapRemote"])
+    mac = MacAutostart(tmp_path / "LaunchAgents", ["/Applications/LapClicker.app/LapClicker"])
     mac.enable()
-    plist = plistlib.loads((tmp_path / "LaunchAgents" / "com.lapremote.agent.plist").read_bytes())
-    assert plist["ProgramArguments"] == ["/Applications/LapRemote.app/LapRemote"]
+    plist = plistlib.loads((tmp_path / "LaunchAgents" / "com.lapclicker.agent.plist").read_bytes())
+    assert plist["ProgramArguments"] == ["/Applications/LapClicker.app/LapClicker"]
     assert plist["RunAtLoad"] is True
     assert mac.is_enabled()
     mac.disable()
     assert not mac.is_enabled()
 
-    linux = LinuxAutostart(tmp_path / "autostart", ["/opt/lap remote/python", "-m", "lapremote"])
+    linux = LinuxAutostart(tmp_path / "autostart", ["/opt/lap remote/python", "-m", "lapclicker"])
     linux.enable()
-    entry_text = (tmp_path / "autostart" / "lapremote.desktop").read_text(encoding="utf-8")
-    assert "Exec='/opt/lap remote/python' -m lapremote" in entry_text
+    entry_text = (tmp_path / "autostart" / "lapclicker.desktop").read_text(encoding="utf-8")
+    assert "Exec='/opt/lap remote/python' -m lapclicker" in entry_text
     assert entry_text.startswith("[Desktop Entry]\nType=Application\n")
     assert linux.is_enabled()
     linux.disable()
@@ -348,7 +378,7 @@ def test_mac_and_linux_autostart_files(tmp_path: Path) -> None:
 
 def test_launch_command_from_source() -> None:
     command = launch_command()
-    assert command[1:] == ["-m", "lapremote"]
+    assert command[1:] == ["-m", "lapclicker"]
     if sys.platform == "win32":
         assert Path(command[0]).name.lower() in {"pythonw.exe", "python.exe"}
 
@@ -357,18 +387,18 @@ def test_launch_command_from_source() -> None:
 def test_real_task_scheduler_round_trip_with_a_scratch_task() -> None:
     # A harmless command under a test name, removed at the end.
     command = [r"C:\Windows\System32\cmd.exe", "/c", "exit", "0"]
-    auto = WindowsAutostart(command, name="LapRemoteTest")
+    auto = WindowsAutostart(command, name="LapClickerTest")
     try:
         auto.enable()
         assert auto.is_enabled()
-        code, xml = run_schtasks(["/query", "/tn", "LapRemoteTest", "/xml"])
+        code, xml = run_schtasks(["/query", "/tn", "LapClickerTest", "/xml"])
         assert code == 0
         assert "<LogonTrigger>" in xml
         assert current_windows_user().lower() in xml.lower()
         auto.disable()
         assert not auto.is_enabled()
     finally:
-        run_schtasks(["/delete", "/tn", "LapRemoteTest", "/f"])
+        run_schtasks(["/delete", "/tn", "LapClickerTest", "/f"])
 
 
 # ---------------------------------------------------------------- tray
@@ -399,7 +429,7 @@ def test_tray_menu_and_actions(isolated_home: Path) -> None:
             "Send clipboard to phone",
             "Start at login",
             "Open logs folder",
-            "Quit LapRemote",
+            "Quit LapClicker",
         ]
         by_label = {e.label: e for e in entries}
         by_label["Pair a phone..."].action()
@@ -414,7 +444,7 @@ def test_tray_menu_and_actions(isolated_home: Path) -> None:
         assert start.checked is not None and start.checked()
         by_label["Open logs folder"].action()
         assert folders == [isolated_home / "logs"]
-        by_label["Quit LapRemote"].action()
+        by_label["Quit LapClicker"].action()
         assert stopped == [True]
     assert tray_image().size == (64, 64)
 

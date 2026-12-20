@@ -1,6 +1,6 @@
 # The AI assistant
 
-More > Ask LapRemote turns a sentence like "pause everything" or "open youtube and search lofi
+More > Ask LapClicker turns a sentence like "pause everything" or "open youtube and search lofi
 beats" into a short list of the same actions the phone's buttons send. The model only proposes
 data: the laptop checks every step against a fixed allowlist and the protocol's own validation
 before anything runs. It can't run commands, open programs that aren't shortcuts, or visit sites
@@ -16,11 +16,11 @@ that aren't shortcuts.
    uv run --project agent python scripts/ai_smoke.py check
    ```
 3. Download it, for example `ollama pull qwen2.5:7b` (about 4.7 GB).
-4. If you picked a different model, set it in `~/.lapremote/config.json`:
+4. If you picked a different model, set it in `~/.lapclicker/config.json`:
    ```json
    "ai": { "provider": "ollama", "model": "qwen2.5:3b", "ollamaUrl": "http://127.0.0.1:11434" }
    ```
-5. Restart LapRemote. The agent checks the model every 30 seconds. A phone sees the status when
+5. Restart LapClicker. The agent checks the model every 30 seconds. A phone sees the status when
    it connects, so reopen the app if you started Ollama after connecting.
 
 Try the planner without running anything on the laptop:
@@ -32,7 +32,7 @@ uv run --project agent python scripts/ai_smoke.py ask "turn it down a bit"
 ## Optional cloud providers (free tiers)
 
 Set `"provider": "groq"` or `"provider": "gemini"` in `config.json`, and put the key in an
-environment variable before starting LapRemote. Keys are never stored in `config.json`.
+environment variable before starting LapClicker. Keys are never stored in `config.json`.
 
 | Provider | Variable | Default model |
 |---|---|---|

@@ -1,4 +1,3 @@
-import { Moon, Sun } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { Backdrop } from '../features/nowplaying/Backdrop.tsx'
@@ -6,13 +5,19 @@ import { NowPlayingTab } from '../features/nowplaying/NowPlayingTab.tsx'
 import { useConnection, useIncoming } from '../store/remote.ts'
 import { neighbourTab, useUi, type TabId } from '../store/ui.ts'
 import { copyToPhone } from '../lib/copy.ts'
-import { Button, IconButton } from '../ui/Button.tsx'
+import { startBluetooth } from '../store/bluetooth.ts'
+import { Button } from '../ui/Button.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import { Skeleton, StatusPill } from '../ui/primitives.tsx'
 import { ContextBanner } from './ContextBanner.tsx'
 import { useContextSuggestion } from './useContextSuggestion.ts'
 import { useLockScreen } from './useLockScreen.ts'
+import { BannerSlot } from '../ads/BannerSlot.tsx'
+import { bannerPlaceFor } from '../ads/rules.ts'
+import { ConnectedTo } from './ConnectedTo.tsx'
+import { ModeSwitch } from './ModeSwitch.tsx'
 import { TabBar } from './TabBar.tsx'
+import { ThemeToggle } from './ThemeToggle.tsx'
 
 const SWIPE_MIN_PX = 70
 const SWIPE_MAX_MS = 500
@@ -119,17 +124,6 @@ function IncomingText() {
   )
 }
 
-function ThemeToggle() {
-  const theme = useUi((s) => s.theme)
-  const toggle = useUi((s) => s.toggleTheme)
-  const dark = theme === 'dark'
-  return (
-    <IconButton label={dark ? 'Switch to light mode' : 'Switch to dark mode'} variant="plain" onClick={toggle}>
-      {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-    </IconButton>
-  )
-}
-
 function Header() {
   const status = useStatusText()
   const suggestion = useContextSuggestion()
@@ -143,10 +137,22 @@ function Header() {
             <span className="sr-only">{status.text}</span>
           </p>
         ) : (
-          <StatusPill tone={status.ok ? 'ok' : 'warn'}>{status.text}</StatusPill>
+          <StatusPill tone={status.ok ? 'ok' : 'warn'}>
+            {/* The Android app's header is fuller: the green dot says connected, the name gets the room. */}
+            {__ANDROID__ && status.ok ? <ConnectedTo text={status.text} /> : status.text}
+          </StatusPill>
         )}
         {status.ok && <ContextBanner suggestion={suggestion} />}
-        <ThemeToggle />
+        {__ANDROID__ && (
+          <ModeSwitch
+            mode="wifi"
+            onPick={() => {
+              void startBluetooth()
+            }}
+          />
+        )}
+        {/* The app's suggestion needs the room; light mode is in Settings too. */}
+        {!(__ANDROID__ && compact) && <ThemeToggle />}
       </div>
     </header>
   )
@@ -154,6 +160,7 @@ function Header() {
 
 export function Shell() {
   const tab = useUi((s) => s.tab)
+  const more = useUi((s) => s.more)
   const direction = useUi((s) => s.direction)
   const setTab = useUi((s) => s.setTab)
   const swipe = useRef<{ x: number; y: number; t: number } | null>(null)
@@ -214,6 +221,7 @@ export function Shell() {
           </motion.div>
         </AnimatePresence>
       </main>
+      {__ANDROID__ && <BannerSlot place={bannerPlaceFor(tab, more)} />}
       </div>
       <TabBar />
       <IncomingText />

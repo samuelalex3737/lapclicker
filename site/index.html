@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LapClicker: your phone as your laptop's remote</title>
+    <meta name="description" content="Move the mouse, type, and control films and music on your laptop from your phone. Free for Android." />
+    <meta property="og:title" content="LapClicker: your phone as your laptop's remote" />
+    <meta property="og:description" content="Move the mouse, type, and control films and music on your laptop from your phone. Free for Android." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f5f5fb" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Before anything is drawn, so the page never flashes the wrong colours.
+      try {
+        var saved = localStorage.getItem('lapclicker.site.theme')
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

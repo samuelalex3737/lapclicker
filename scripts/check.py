@@ -44,7 +44,7 @@ def build_steps(include_e2e: bool) -> list[Step]:
         Step("ruff check", [*py, "ruff", "check", ".", "../scripts"], AGENT_DIR),
         Step("ruff format", [*py, "ruff", "format", "--check", ".", "../scripts"], AGENT_DIR),
         Step("mypy --strict", [*py, "mypy"], AGENT_DIR),
-        Step("protocol schema", [*py, "lapremote.protocol", "--check"], AGENT_DIR),
+        Step("protocol schema", [*py, "lapclicker.protocol", "--check"], AGENT_DIR),
         Step("pytest", [*py, "pytest"], AGENT_DIR),
         Step("eslint", [npm, "run", "lint"], WEB_DIR),
         Step("tsc --noEmit", [npm, "run", "typecheck"], WEB_DIR),
@@ -56,7 +56,7 @@ def build_steps(include_e2e: bool) -> list[Step]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run all LapRemote checks")
+    parser = argparse.ArgumentParser(description="Run all LapClicker checks")
     parser.add_argument("--no-e2e", action="store_true", help="skip Playwright")
     args = parser.parse_args()
     results: list[tuple[str, bool, float]] = []

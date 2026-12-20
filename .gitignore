@@ -8,7 +8,7 @@ __pycache__/
 *.egg-info/
 
 # Agent build output
-agent/lapremote/static/
+agent/lapclicker/static/
 agent/build/
 agent/dist/
 
@@ -26,3 +26,10 @@ Thumbs.db
 .idea/
 *.log
 *.tsbuildinfo
+web/dist-android/
+site/dist/
+site/test-results/
+site/playwright-report/
+
+# Partner Center identity for the Store package: kept on the laptop that builds it.
+agent/packaging/store_identity.json

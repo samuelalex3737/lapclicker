@@ -40,7 +40,7 @@ brightness set to its current value 80 -> 80 (157 ms)
   - combo builder, and common shortcuts (copy, paste, undo, close tab, new tab, Alt+Tab)
 
   Evidence: the e2e keys test asserts every sent payload; `liveDiff` unit tests.
-- [x] Launch tab from `~/.lapremote/shortcuts.json`, seeded with Netflix, YouTube, YouTube Music, Prime Video and Spotify, plus an "Open URL" sheet - evidence: e2e launch test, `test_defaults_are_seeded_once`.
+- [x] Launch tab from `~/.lapclicker/shortcuts.json`, seeded with Netflix, YouTube, YouTube Music, Prime Video and Spotify, plus an "Open URL" sheet - evidence: e2e launch test, `test_defaults_are_seeded_once`.
 - [x] `url` opens in the configured browser (Brave preferred). `app` launches only by a registered path or bundle id - evidence: the real Brave launch, `test_app_target_validation`.
 - [x] The owner can add, edit, reorder and delete from the phone. Paths are validated and stored. No command strings - evidence: `test_launcher_over_socket` (a bad path is refused), the e2e launch test, the SECURITY table.
 - [x] Scenes:

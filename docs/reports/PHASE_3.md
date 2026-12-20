@@ -3,7 +3,7 @@
 ### Files created/changed
 - Agent: `media/{__init__,base,windows,macos,linux,keys_fallback,smart_seek,service}.py`,
   `system/{volume,context}.py`. Also changed:
-  - `lapremote/__init__.py`: multithreaded COM
+  - `lapclicker/__init__.py`: multithreaded COM
   - `core.py`: startup/shutdown hooks, guarded connect hooks, ms timestamps
   - `server.py`: wiring
 - Agent tests: `test_media.py` (48 tests), `fakes.py`, and an `ack_with` helper in `wsclient.py`

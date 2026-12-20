@@ -5,11 +5,11 @@ import { E2E_DEVICE_ID, E2E_TOKEN } from './seed.ts'
 export async function openPaired(page: Page, options: { hints?: boolean; tab?: string } = {}) {
   await page.addInitScript(
     (o: { deviceId: string; token: string; hints: boolean; tab: string }) => {
-      localStorage.setItem('lapremote.credentials.v1', JSON.stringify({ deviceId: o.deviceId, token: o.token }))
-      if (o.tab !== '') localStorage.setItem('lapremote.tab', o.tab)
-      else localStorage.removeItem('lapremote.tab')
-      if (o.hints) sessionStorage.removeItem('lapremote.hintsSeen')
-      else sessionStorage.setItem('lapremote.hintsSeen', '1')
+      localStorage.setItem('lapclicker.credentials.v1', JSON.stringify({ deviceId: o.deviceId, token: o.token }))
+      if (o.tab !== '') localStorage.setItem('lapclicker.tab', o.tab)
+      else localStorage.removeItem('lapclicker.tab')
+      if (o.hints) sessionStorage.removeItem('lapclicker.hintsSeen')
+      else sessionStorage.setItem('lapclicker.hintsSeen', '1')
     },
     { deviceId: E2E_DEVICE_ID, token: E2E_TOKEN, hints: options.hints === true, tab: options.tab ?? '' },
   )
@@ -32,7 +32,8 @@ export async function expectNoHorizontalScroll(page: Page) {
 
 /** Every visible button, input, select and link is at least 44x44 CSS px. */
 export async function expectTapTargets(page: Page) {
-  const small = await page.evaluate(() => {
+  // Measured until it settles: a button still springing into place reads a pixel short.
+  const small = () => page.evaluate(() => {
     const out: string[] = []
     for (const el of document.querySelectorAll<HTMLElement>('button, a, input, select, textarea, [role="switch"]')) {
       const r = el.getBoundingClientRect()
@@ -45,5 +46,5 @@ export async function expectTapTargets(page: Page) {
     }
     return out
   })
-  expect(small).toEqual([])
+  await expect.poll(small, { timeout: 3000 }).toEqual([])
 }

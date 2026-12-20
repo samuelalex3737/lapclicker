@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from lapremote import __main__ as entry
-from lapremote import netwatch, server
-from lapremote.netwatch import NETWORK_FILE, AddressMemory, Move, NetworkWatch
-from lapremote.security.pairing import DeviceStore
-from lapremote.tray import TrayController
+from lapclicker import __main__ as entry
+from lapclicker import netwatch, server
+from lapclicker.netwatch import NETWORK_FILE, AddressMemory, Move, NetworkWatch
+from lapclicker.security.pairing import DeviceStore
+from lapclicker.tray import TrayController
 
 from .fakes import FakeAutostart
 from .test_phase9 import LOCAL, FakeIcon, _free_port
@@ -221,7 +221,7 @@ def test_tray_mode_on_the_same_network_opens_nothing(isolated_home: Path) -> Non
 
 
 def test_wifi_connecting_after_login_is_announced_without_a_move(tmp_path: Path) -> None:
-    # At login LapRemote can start before the Wi-Fi connects. When it does connect (same
+    # At login LapClicker can start before the Wi-Fi connects. When it does connect (same
     # network as last time) the laptop must be announced, but nothing needs pairing again.
     async def scenario() -> None:
         AddressMemory(tmp_path / NETWORK_FILE).record("172.20.82.96")

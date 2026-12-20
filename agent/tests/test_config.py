@@ -6,7 +6,15 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from lapremote.config import Config, ConfigError, config_path, data_dir, load_config, save_config
+from lapclicker.config import (
+    Config,
+    ConfigError,
+    adopt_old_data,
+    config_path,
+    data_dir,
+    load_config,
+    save_config,
+)
 
 # Section 9 of the build spec, verbatim.
 SPEC_DEFAULTS = {
@@ -37,8 +45,30 @@ def test_data_dir_honours_env(isolated_home: Path) -> None:
 
 
 def test_data_dir_defaults_to_home(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("LAPREMOTE_HOME")
-    assert data_dir() == Path.home() / ".lapremote"
+    monkeypatch.delenv("LAPCLICKER_HOME")
+    assert data_dir() == Path.home() / ".lapclicker"
+
+
+def test_paired_phones_come_along_from_the_old_name(tmp_path: Path) -> None:
+    old, new = tmp_path / ".lapremote", tmp_path / ".lapclicker"
+    (old / "logs").mkdir(parents=True)
+    (old / "logs" / "agent.log").write_text("old", encoding="utf-8")
+    (old / "devices.json").write_text("[1]", encoding="utf-8")
+    assert adopt_old_data(tmp_path) is False  # no agent-id: some other program's folder
+    (old / "agent-id").write_text("not ours", encoding="ascii")
+    assert adopt_old_data(tmp_path) is False
+    assert not new.exists()
+    (old / "agent-id").write_text("0123456789abcdef", encoding="ascii")
+    assert adopt_old_data(tmp_path) is True
+    assert sorted(p.name for p in new.iterdir()) == ["agent-id", "devices.json"]
+    assert (old / "devices.json").is_file()  # copied, never moved
+    (old / "devices.json").write_text("[2]", encoding="utf-8")
+    assert adopt_old_data(tmp_path) is False  # once only: newer data is never overwritten
+    assert (new / "devices.json").read_text(encoding="utf-8") == "[1]"
+
+
+def test_old_data_is_never_looked_for_with_a_chosen_folder() -> None:
+    assert adopt_old_data() is False
 
 
 def test_first_load_creates_file_with_defaults(isolated_home: Path) -> None:
