@@ -1,19 +1,31 @@
 import { useEffect } from 'react'
+import { gameInFront } from '../features/gamer/games.ts'
 import { suggestMode } from '../lib/adaptive.ts'
 import { CALL_LAYOUTS, matchLayout } from '../lib/layouts.ts'
-import { useLaptopContext, useLayouts } from '../store/remote.ts'
+import { playGame } from '../store/gamer.ts'
+import { usePremium } from '../store/premium.ts'
+import { useConnection, useLaptopContext, useLayouts } from '../store/remote.ts'
 import { useUi } from '../store/ui.ts'
+
+interface Suggestion {
+  key: string
+  text: string
+  /** What the button says; "Switch" unless given. */
+  action?: string
+}
 
 /**
  * What is in focus on the laptop suggests a better control surface ("Netflix in focus -
  * movie controls"). With auto-switch on, the switch happens by itself (never away from the
  * trackpad mid-use) and no suggestion is shown.
  */
-export function useContextSuggestion() {
+export function useContextSuggestion(): { suggestion: Suggestion | null; accept: () => void; dismiss: () => void } {
   const context = useLaptopContext((s) => s.context)
   const layouts = useLayouts((s) => s.layouts)
-  const { tab, mode, dismissedBanner, autoSwitch, keysMode, setMode, setTab, setKeysMode, setLayoutPick, dismissBanner } =
+  const { tab, surface, mode, dismissedBanner, autoSwitch, keysMode, setMode, setTab, setKeysMode, setLayoutPick, dismissBanner, showGames } =
     useUi()
+  const owner = useConnection((s) => s.session?.role === 'owner')
+  const premium = usePremium((s) => s.premium)
   const suggestion = suggestMode(context)
   const effective = mode === 'auto' ? 'music' : mode
   const alreadyThere = suggestion !== null && suggestion.mode === effective && tab === 'now'
@@ -31,6 +43,24 @@ export function useContextSuggestion() {
     // Only react to the context changing, not to tab changes the person makes afterwards.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoSwitch, suggestion?.key])
+
+  // A game in front offers gamer mode (Android app): the moment someone wants it.
+  const game = __ANDROID__ && owner ? gameInFront(context) : null
+  if (game !== null) {
+    const key = `game:${game.name}`
+    const there = tab === 'trackpad' && surface === 'games'
+    return {
+      suggestion: !there && dismissedBanner !== key ? { key, text: `Play ${game.name}?`, action: 'Play' } : null,
+      accept: () => {
+        // A game that ignores Wi-Fi input opens the page that says to use Bluetooth.
+        if (premium && !game.needsBluetooth) playGame('wifi', game.layout)
+        else showGames()
+      },
+      dismiss: () => {
+        dismissBanner(key)
+      },
+    }
+  }
 
   if (callLayout !== null && layoutKey !== null) {
     const showCall = !onCallButtons && dismissedBanner !== layoutKey

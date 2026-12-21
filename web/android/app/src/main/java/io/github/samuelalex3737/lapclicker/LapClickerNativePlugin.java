@@ -2,12 +2,19 @@ package io.github.samuelalex3737.lapclicker;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.graphics.Rect;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
+import android.view.View;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -18,6 +25,7 @@ import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import javax.crypto.Cipher;
@@ -33,6 +41,7 @@ import javax.crypto.spec.GCMParameterSpec;
  *   the app is in front.
  * - Secure storage: values are encrypted with AES-GCM using a key that never leaves the Android
  *   Keystore, then kept in the app's private preferences.
+ * - Gamer mode's screen: sideways, full screen, awake, and swipes from the edges stay in the game.
  */
 @CapacitorPlugin(name = "LapClickerNative")
 public class LapClickerNativePlugin extends Plugin {
@@ -216,6 +225,39 @@ public class LapClickerNativePlugin extends Plugin {
     }
 
     // ------------------------------------------------------------------ secure storage
+
+    private final View.OnLayoutChangeListener keepEdges = (view, left, top, right, bottom, a, b, c, d) -> excludeEdges(view, true);
+
+    /** Edge swipes would mean "Back" on Android 10 and later: in a game they are aiming. */
+    private static void excludeEdges(View view, boolean on) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        view.setSystemGestureExclusionRects(
+            on ? Collections.singletonList(new Rect(0, 0, view.getWidth(), view.getHeight())) : Collections.emptyList()
+        );
+    }
+
+    @PluginMethod
+    public void gameScreen(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            View view = getBridge().getWebView();
+            getActivity().setRequestedOrientation(
+                on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            );
+            WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getActivity().getWindow(), view);
+            view.removeOnLayoutChangeListener(keepEdges);
+            if (on) {
+                bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                bars.hide(WindowInsetsCompat.Type.systemBars());
+                view.addOnLayoutChangeListener(keepEdges);
+            } else {
+                bars.show(WindowInsetsCompat.Type.systemBars());
+            }
+            view.setKeepScreenOn(on);
+            excludeEdges(view, on);
+            call.resolve();
+        });
+    }
 
     @PluginMethod
     public void secureGet(PluginCall call) {

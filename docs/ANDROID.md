@@ -128,6 +128,12 @@ Premium is a monthly subscription sold through Google Play Billing (Play Billing
   from one tap to the next, or only while held), Jump,
   Crouch, and 0 to 8 extra buttons the person names and binds. Presets for Valorant and Krunker use
   each game's default keys. Layouts are kept on the phone (`src/features/gamer/`).
+- **On its own layer:** `GamerHost` draws gamer mode next to the app, not inside a tab, so its swipes
+  never reach the tabs. `gameScreen` (native) turns the phone sideways, hides the system bars, keeps
+  the screen on and excludes the edges from Android's Back gesture.
+- **Where people find it:** `games.ts` recognises a game in front on the laptop from the app name and
+  title the laptop already sends, and the bar at the top offers "Play ...?". Also Trackpad > Games, the
+  first card in More, and one introduction (`GamerIntro`) at the second start, never for subscribers.
 - **Wi-Fi mode** sends `key.down` / `key.up`, repeating `key.down` every 500 ms while a key is held
   (the laptop lets go after 2 s without). **Bluetooth mode** sends real keyboard reports with up to
   six keys and Shift, Ctrl and Alt at once. Games with anti-cheat (Valorant's Vanguard) generally

@@ -80,7 +80,16 @@ export function offCentre(page: Page, tolerance = 1): Promise<OffCentre[]> {
           if (r.width < 1) continue
           // A text box is as tall as the font's ascent plus descent; the baseline sits ascent down.
           const baseline = r.top + metrics.fontBoundingBoxAscent + (r.height - metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2
-          add(r.left, baseline - cap, r.right, baseline)
+          // A label cut off with "..." is only as wide as the part that shows.
+          let left = r.left
+          let right = r.right
+          for (let e: Element | null = parent; e !== null && e !== button; e = e.parentElement) {
+            if (getComputedStyle(e).overflowX === 'visible') continue
+            const cut = e.getBoundingClientRect()
+            left = Math.max(left, cut.left)
+            right = Math.min(right, cut.right)
+          }
+          if (right > left) add(left, baseline - cap, right, baseline)
         }
       }
       if (box.left === Infinity) continue
@@ -94,7 +103,12 @@ export function offCentre(page: Page, tolerance = 1): Promise<OffCentre[]> {
       }
       const dx = checkX ? (box.left + box.right) / 2 - (inner.left + inner.right) / 2 : 0
       const dy = checkY ? (box.top + box.bottom) / 2 - (inner.top + inner.bottom) / 2 : 0
-      // Content wider than the button (a long label) can't be centred by its own box: skip.
+      // Content that sticks out of its button is worse than off-centre.
+      if (box.left < r.left - 1 || box.right > r.right + 1 || box.top < r.top - 1 || box.bottom > r.bottom + 1) {
+        out.push({ button: `${(button.getAttribute('aria-label') ?? button.textContent.trim()).slice(0, 40)} (spills out)`, dx: Math.round(box.right - r.right), dy: Math.round(box.bottom - r.bottom) })
+        continue
+      }
+      // Content as wide as the button (a cut-off label) can't be centred by its own box: skip.
       if (box.right - box.left > inner.right - inner.left + 1) continue
       if (Math.abs(dx) > tol || Math.abs(dy) > tol) {
         const name = button.getAttribute('aria-label') ?? button.textContent.trim().replace(/\s+/g, ' ')

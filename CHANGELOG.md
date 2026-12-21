@@ -6,7 +6,11 @@ All notable changes to LapClicker. Versions follow [Semantic Versioning](https:/
 
 ### Premium: gamer mode
 
-- **Gamer mode** in the Android app (More > Gamer mode, or the Games tab in Bluetooth mode): a
+- Swiping to look around in gamer mode no longer changes the app's tab. Gamer mode is drawn over the
+  whole app, turns the phone sideways by itself, goes full screen, and keeps Android's edge swipes.
+- Gamer mode is easy to find: a "Play Krunker?" offer when a game is in front on the laptop, Games on
+  the Trackpad tab, a card at the top of More, and one introduction at the second start.
+- **Gamer mode** in the Android app (Trackpad > Games, or the Games tab in Bluetooth mode): a
   movement stick, a look pad that moves the mouse, Shoot, Scope, Jump, Crouch and up to 8 extra
   buttons you name and bind. Presets for Valorant and Krunker with their default keys.
 - **Premium**, a monthly subscription through Google Play Billing, unlocks it. Ads stay.

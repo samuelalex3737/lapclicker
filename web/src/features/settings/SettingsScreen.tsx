@@ -98,7 +98,7 @@ function PremiumCard() {
       <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">Premium</h2>
       <p className="flex items-center gap-2 text-base font-medium">
         <Crown className="h-4 w-4 text-[var(--color-warn)]" aria-hidden="true" />
-        {PREMIUM_TEST !== null ? <span data-build={PREMIUM_TEST}>Test copy: Premium is unlocked</span> : premium ? 'Premium is on: gamer mode' : 'Not subscribed. Gamer mode is in More.'}
+        {PREMIUM_TEST !== null ? <span data-build={PREMIUM_TEST}>Test copy: Premium is unlocked</span> : premium ? 'Premium is on: gamer mode' : 'Not subscribed. See Trackpad, then Games.'}
       </p>
       {message !== null && <p role="status" className="text-sm text-[var(--color-text-secondary)]">{message}</p>}
       {error !== null && <p role="alert" className="text-sm text-[var(--color-danger)]">{error}</p>}

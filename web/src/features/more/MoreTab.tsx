@@ -1,7 +1,7 @@
-import { Bot, ChevronLeft, Clapperboard, Gamepad2, LayoutGrid, Laptop, Power, Send, Settings, Smartphone, Timer } from 'lucide-react'
+import { Bot, ChevronLeft, ChevronRight, Clapperboard, Gamepad2, LayoutGrid, Laptop, Power, Send, Settings, Smartphone, Timer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { FeatureName } from '../../lib/protocol.ts'
-import { client, useConnection } from '../../store/remote.ts'
+import { useConnection } from '../../store/remote.ts'
 import { useUi, type MoreScreen } from '../../store/ui.ts'
 import { IconButton } from '../../ui/Button.tsx'
 import { AiScreen } from '../ai/AiScreen.tsx'
@@ -70,7 +70,7 @@ function Screen({ entry }: { entry: Entry }) {
     case 'laptops':
       return <LaptopsScreen />
     case 'gamer':
-      return __ANDROID__ ? <GamerStart target={client} mode="wifi" /> : null
+      return __ANDROID__ ? <GamerStart mode="wifi" /> : null
   }
 }
 
@@ -104,7 +104,25 @@ export function MoreTab() {
     <div className="flex flex-col gap-3 pt-1">
       <h1 className="text-xl font-semibold">More</h1>
       <ul className="grid grid-cols-3 gap-2.5 short:gap-2 land:grid-cols-5 land:gap-2">
-        {ENTRIES.map((e) => {
+        {__ANDROID__ && (
+          <li className="col-span-3 land:col-span-1">
+            <button
+              type="button"
+              className="flex min-h-20 w-full items-center gap-3 rounded-[var(--radius-card)] bg-gradient-to-br from-[#5b6cff]/30 to-[#a855f7]/30 px-4 py-3 text-left ring-1 ring-inset ring-[#8f7bff]/50 outline-none active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] short:min-h-[4.5rem] land:h-full land:flex-col land:justify-center land:gap-2 land:px-2"
+              onClick={() => {
+                setScreen('gamer')
+              }}
+            >
+              <Gamepad2 className="h-7 w-7 shrink-0 land:h-6 land:w-6" aria-hidden="true" />
+              <span className="flex min-w-0 flex-1 flex-col gap-[9px] land:flex-none land:text-center">
+                <span className="trim-text font-semibold land:text-sm land:leading-tight">Gamer mode</span>
+                <span className="trim-text truncate text-sm text-[var(--color-text-secondary)] land:hidden">Play Valorant, Krunker and more</span>
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--color-text-secondary)] land:hidden" aria-hidden="true" />
+            </button>
+          </li>
+        )}
+        {ENTRIES.filter((e) => e.id !== 'gamer').map((e) => {
           const status = e.feature !== undefined ? features?.[e.feature] : undefined
           const unavailable = status !== undefined && !status.available
           return (

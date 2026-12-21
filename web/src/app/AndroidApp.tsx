@@ -7,6 +7,7 @@ import { MotionConfig } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { ads } from '../ads/ads.ts'
 import { BluetoothApp } from '../features/bluetooth/BluetoothApp.tsx'
+import { GamerHost, GamerIntro } from '../features/gamer/GamerHost.tsx'
 import { PickLaptop } from '../features/laptops/PickLaptop.tsx'
 import { startBluetooth, useBluetooth } from '../store/bluetooth.ts'
 import { startPremium } from '../store/premium.ts'
@@ -44,6 +45,8 @@ export function AndroidApp() {
     <MotionConfig reducedMotion="user">
       <ToastHost />
       {bluetooth ? <BluetoothApp /> : <WifiApp />}
+      <GamerHost />
+      {!opening && !bluetooth && <GamerIntro />}
       {opening && (
         <div className="fixed inset-0 z-50 bg-[var(--color-bg)]" data-testid="opening">
           <Splash status={{ kind: 'connecting', attempt: 0 }} />

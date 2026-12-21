@@ -19,6 +19,7 @@ globalThis.localStorage = {
   },
 }
 import { periodWords } from '../../src/lib/billing.ts'
+import { gameInFront } from '../../src/features/gamer/games.ts'
 import { loadLayouts, PRESETS, saveLayouts, stickKeys } from '../../src/features/gamer/layouts.ts'
 
 function must<T>(value: T | null | undefined): T {
@@ -99,5 +100,28 @@ describe('trial periods in words', () => {
     expect(periodWords('P1M')).toBe('1 month')
     expect(periodWords(undefined)).toBeNull()
     expect(periodWords('nonsense')).toBeNull()
+  })
+})
+
+describe('the game in front on the laptop', () => {
+  const app = (processName: string, windowTitle = '', category = 'other', site: string | null = null) => gameInFront({ processName, windowTitle, category, site })
+
+  it('knows games by their program', () => {
+    expect(app('VALORANT-Win64-Shipping.exe')).toMatchObject({ name: 'Valorant', layout: 'valorant', needsBluetooth: true })
+    expect(app('cs2.exe')).toMatchObject({ name: 'Counter-Strike 2', layout: 'custom', needsBluetooth: false })
+    expect(app('javaw.exe', 'Minecraft 1.21')?.name).toBe('Minecraft')
+    expect(app('javaw.exe', 'Some other Java program')).toBeNull()
+  })
+
+  it('knows Krunker in a browser tab, but not a search or a video about it', () => {
+    expect(app('brave.exe', 'Krunker - Brave', 'browser')).toMatchObject({ name: 'Krunker', layout: 'krunker' })
+    expect(app('chrome.exe', 'krunker - Google Search - Google Chrome', 'browser')).toBeNull()
+    expect(app('chrome.exe', 'Krunker funny moments - YouTube', 'browser', 'youtube')).toBeNull()
+    expect(app('chrome.exe', 'My notes on Krunker', 'browser')).toBeNull()
+  })
+
+  it('says nothing about ordinary apps', () => {
+    expect(app('WINWORD.EXE', 'Valorant essay - Word')).toBeNull()
+    expect(gameInFront(null)).toBeNull()
   })
 })

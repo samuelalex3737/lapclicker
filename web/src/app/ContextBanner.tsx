@@ -24,7 +24,7 @@ export function ContextBanner({ suggestion }: { suggestion: ContextSuggestion })
             className="min-h-11 shrink-0 rounded-full bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-accent-contrast)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text)]"
             onClick={suggestion.accept}
           >
-            Switch
+            {current.action ?? 'Switch'}
           </button>
           <IconButton label="Dismiss" variant="plain" onClick={suggestion.dismiss}>
             <X className="h-5 w-5" />

@@ -10,8 +10,11 @@
 import { Crosshair, Gamepad2, RotateCw, Settings2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { haptic } from '../../lib/haptics.ts'
+import { lapclickerNative } from '../../lib/native.ts'
 import type { HoldKeyName } from '../../lib/protocol.ts'
 import type { InputTarget } from '../../lib/ws.ts'
+import { sheetOpened } from '../../ui/openSheets.ts'
+import { StatusPill } from '../../ui/primitives.tsx'
 import { GamerEditor } from './GamerEditor.tsx'
 import { bindingLabel, loadLayouts, saveLayouts, stickKeys, type Binding, type GameLayout, type SavedLayouts } from './layouts.ts'
 
@@ -104,12 +107,22 @@ function useGameInput(target: InputTarget) {
 
 type GameInput = ReturnType<typeof useGameInput>
 
-export function GamerMode({ target, onClose }: { target: InputTarget; onClose: () => void }) {
+export function GamerMode({ target, connected, onClose }: { target: InputTarget; connected: boolean; onClose: () => void }) {
   const [saved, setSaved] = useState<SavedLayouts>(loadLayouts)
   const [editing, setEditing] = useState(false)
   const layout = saved.layouts.find((l) => l.id === saved.current) ?? saved.layouts[0]
   const input = useGameInput(target)
   const upright = useUpright()
+
+  useEffect(() => {
+    void lapclickerNative().gameScreen({ on: true })
+    // Ads are drawn over the page: none while this covers it.
+    const closed = sheetOpened()
+    return () => {
+      closed()
+      void lapclickerNative().gameScreen({ on: false })
+    }
+  }, [])
 
   const update = (next: SavedLayouts) => {
     setSaved(next)
@@ -122,6 +135,7 @@ export function GamerMode({ target, onClose }: { target: InputTarget; onClose: (
       role="dialog"
       aria-modal="true"
       aria-label="Gamer mode"
+      data-no-swipe
       className="fixed inset-0 z-50 flex touch-none flex-col bg-[var(--color-bg)] select-none [-webkit-touch-callout:none]"
       onContextMenu={(e) => {
         e.preventDefault()
@@ -149,9 +163,10 @@ export function GamerMode({ target, onClose }: { target: InputTarget; onClose: (
             </option>
           ))}
         </select>
+        {!connected && <StatusPill tone="warn">Reconnecting...</StatusPill>}
         <button
           type="button"
-          className="ml-auto flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-surface-strong)] px-4 text-sm font-medium"
+          className="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--color-surface-strong)] px-4 text-sm font-medium"
           onClick={() => {
             setEditing(true)
           }}
