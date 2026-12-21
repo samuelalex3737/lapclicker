@@ -32,7 +32,7 @@ from lapclicker.protocol import (
 Handler = Callable[[Connection, Any], Awaitable[None]]
 
 # Fire-and-forget types are logged at DEBUG so 120 moves/s do not flood the log.
-HIGH_FREQUENCY = frozenset({"input.move", "input.scroll", "preview.ack"})
+HIGH_FREQUENCY = frozenset({"input.move", "input.scroll", "preview.ack", "key.down", "key.up"})
 # Types whose payload length (never content) is logged.
 LENGTH_LOGGED = {"key.text": "text", "ai.command": "text"}
 
@@ -48,7 +48,7 @@ MSG_PAUSED = "Remote control is paused on the laptop."
 
 # Still answered while remote control is paused: staying connected and seeing state.
 PAUSE_EXEMPT = frozenset(
-    {"auth.pair", "auth.resume", "ping", "devices.list", "media.artwork", "preview.stop"}
+    {"auth.pair", "auth.resume", "ping", "devices.list", "media.artwork", "preview.stop", "key.up"}
 )
 TIMING_SAMPLES = 200
 

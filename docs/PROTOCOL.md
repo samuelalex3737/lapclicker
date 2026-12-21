@@ -36,6 +36,7 @@ Single WebSocket at `/ws`. JSON text frames for control, binary frames only for 
 | `input.absclick` | `{x, y, monitor, button}` normalised 0..1 | owner |
 | `key.press` | `{key, modifiers: []}` | owner |
 | `key.text` | `{text}` (max 2000 chars) | owner |
+| `key.down` / `key.up` | `{key}`: a key held for a game (see rule 8) | owner |
 | `media.toggle` / `media.play` / `media.pause` / `media.next` / `media.prev` | `{sessionId?}` | guest+ |
 | `media.seek` | `{sessionId?, to?: seconds, by?: seconds}` | guest+ |
 | `media.select` | `{sessionId}` | guest+ |
@@ -239,6 +240,13 @@ These do not change the contract. They pin down how the contract is read.
    - `input.zoom` presses Ctrl + `=`/`-` (Cmd on macOS).
    - If a phone disconnects while holding a mouse button (`input.down`), the agent releases the
      button.
+   - `key.down` holds a key until `key.up`, for games. Allowed keys: those of `key.press` except
+     media and volume keys, plus `shift`, `ctrl` and `alt` on their own (never the Windows or
+     Command key). The phone repeats `key.down` about twice a second while it holds; the agent
+     lets go of a key not repeated for 2 seconds, and of every held key when the phone
+     disconnects. At most 6 keys are held per phone. Neither message is answered, both are
+     dropped rather than queued while offline, and `key.up` works while remote control is
+     paused.
 9. **Timestamps.** Every timestamp (`ts`, `updatedAt`, `endsAt`, `expiresAt`, `pairedAt`,
    `lastSeenAt`) is Unix epoch **milliseconds**.
 10. **Media state.**
@@ -290,6 +298,8 @@ input.zoom
 input.absclick
 key.press
 key.text
+key.down
+key.up
 media.toggle
 media.play
 media.pause
@@ -369,3 +379,4 @@ peers.state
 | 2026-11-20 | Approved additions after v1.0.0: clipboard, links, file upload, installed apps, layouts, laptops on the network, Wake-on-LAN, shortcut icons. |
 | 2026-11-30 | Approved additions for the Android app: `auth.challenge`, `auth.prove`, `auth.ok.agentId`, the app origin. |
 | 2026-12-20 | Approved rename to LapClicker: the mDNS service is `_lapclicker._tcp` and the upload and dashboard headers are `X-LapClicker-*`. Messages are unchanged. |
+| 2026-12-21 | Approved addition for gamer mode: `key.down` and `key.up`. |

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import time
 from collections import Counter
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
@@ -20,6 +22,7 @@ from lapclicker.protocol import (
     InputMove,
     InputScroll,
     InputZoom,
+    KeyHold,
     KeyPress,
     KeyText,
     Modifier,
@@ -35,6 +38,10 @@ from lapclicker.system.permissions import (
 from lapclicker.system.platform_info import DisplayServer
 
 log = get_logger("input")
+
+# Keys held for games: let go when not asked for again within this time, and at most this many.
+HOLD_TIMEOUT_S = 2.0
+MAX_HELD_KEYS = 6
 
 
 @dataclass
@@ -126,6 +133,11 @@ class InputService:
         self._monitors = monitors
         # Buttons each connection is holding, so a dropped phone never leaves a button stuck.
         self._held: dict[str, set[Button]] = {}
+        # Keys held for games, per connection, with when each was last asked for. A key not
+        # asked for again within HOLD_TIMEOUT_S is let go, so a key can never stay stuck.
+        self._held_keys: dict[str, dict[str, float]] = {}
+        self._watchdog: asyncio.Task[None] | None = None
+        self.clock: Callable[[], float] = time.monotonic
 
     def register(self) -> None:
         permission = self._devices.permission
@@ -147,6 +159,8 @@ class InputService:
             router.register("input.absclick", self._absclick)
         router.register("key.press", self._key_press)
         router.register("key.text", self._key_text)
+        router.register("key.down", self._key_down)
+        router.register("key.up", self._key_up)
         self._agent.on_disconnect.append(self._release_for)
 
     @property
@@ -215,7 +229,57 @@ class InputService:
     async def _key_text(self, _conn: Connection, p: KeyText) -> None:
         await self.type_text(p.text)
 
+    async def _key_down(self, conn: Connection, p: KeyHold) -> None:
+        keys = self._held_keys.setdefault(conn.conn_id, {})
+        if p.key not in keys:
+            if len(keys) >= MAX_HELD_KEYS:
+                raise ActionError(f"At most {MAX_HELD_KEYS} keys can be held at once.")
+            try:
+                self._keyboard.hold(p.key)
+            except UnsupportedKeyError as exc:
+                raise ActionError(f"The {p.key} key isn't available on this laptop.") from exc
+        keys[p.key] = self.clock()
+        if self._watchdog is None or self._watchdog.done():
+            self._watchdog = asyncio.get_running_loop().create_task(self._watch_keys())
+
+    async def _key_up(self, conn: Connection, p: KeyHold) -> None:
+        keys = self._held_keys.get(conn.conn_id, {})
+        if keys.pop(p.key, None) is not None:
+            self._keyboard.let_go(p.key)
+
+    def release_stale_keys(self) -> list[str]:
+        """Let go of keys nobody asked to keep held lately; returns the keys let go."""
+        now = self.clock()
+        gone: list[str] = []
+        for conn_id, keys in list(self._held_keys.items()):
+            for key, seen in list(keys.items()):
+                if now - seen > HOLD_TIMEOUT_S:
+                    del keys[key]
+                    self._let_go(key)
+                    gone.append(key)
+            if not keys:
+                del self._held_keys[conn_id]
+        if gone:
+            log_event(log, "released_quiet_keys", keys=sorted(gone))
+        return gone
+
+    async def _watch_keys(self) -> None:
+        while self._held_keys:
+            await asyncio.sleep(HOLD_TIMEOUT_S / 4)
+            self.release_stale_keys()
+
+    def _let_go(self, key: str) -> None:
+        keyboard = self._devices.keyboard
+        if keyboard is not None:
+            with contextlib.suppress(UnsupportedKeyError):
+                keyboard.let_go(key)
+
     async def _release_for(self, conn: Connection) -> None:
+        keys = self._held_keys.pop(conn.conn_id, {})
+        for key in keys:
+            self._let_go(key)
+        if keys:
+            log_event(log, "released_keys", conn=conn.conn_id, keys=sorted(keys))
         held = self._held.pop(conn.conn_id, set())
         if not held or self._devices.mouse is None:
             return

@@ -94,6 +94,16 @@ export const KEY_NAMES = [
   'volume_mute',
 ] as const
 export const keyNameSchema = z.enum(KEY_NAMES)
+
+/** Keys a game may hold (key.down / key.up): ordinary keys plus Shift, Ctrl and Alt alone. */
+export const HOLD_KEY_NAMES = [
+  ...KEY_NAMES.filter((k) => !k.startsWith('media_') && !k.startsWith('volume_')),
+  'shift',
+  'ctrl',
+  'alt',
+] as const
+export const holdKeyNameSchema = z.enum(HOLD_KEY_NAMES)
+export type HoldKeyName = z.infer<typeof holdKeyNameSchema>
 export type KeyName = z.infer<typeof keyNameSchema>
 export type Modifier = z.infer<typeof modifierSchema>
 
@@ -302,6 +312,8 @@ export const clientPayloads = {
     modifiers: z.array(modifierSchema).max(4).optional(),
   }),
   'key.text': obj({ text: z.string().min(1).max(2000) }),
+  'key.down': obj({ key: holdKeyNameSchema }),
+  'key.up': obj({ key: holdKeyNameSchema }),
   'media.toggle': mediaTarget,
   'media.play': mediaTarget,
   'media.pause': mediaTarget,
@@ -380,6 +392,8 @@ export const CLIENT_RULES: Record<ClientType, { role: RequiredRole; reply: Reply
   'input.absclick': { role: o, reply: 'ack' },
   'key.press': { role: o, reply: 'ack' },
   'key.text': { role: o, reply: 'ack' },
+  'key.down': { role: o, reply: 'none' },
+  'key.up': { role: o, reply: 'none' },
   'media.toggle': { role: g, reply: 'ack' },
   'media.play': { role: g, reply: 'ack' },
   'media.pause': { role: g, reply: 'ack' },

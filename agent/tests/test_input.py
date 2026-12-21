@@ -329,3 +329,115 @@ def test_revoked_mid_drag_releases(isolated_home: Path) -> None:
                 for _ in range(10):
                     second.recv()
     assert rec.calls[-1] == ("release", "left")
+
+
+# ---------------------------------------------------------------- keys held for games
+
+
+def _held(calls: list[tuple[Any, ...]]) -> set[Any]:
+    down: set[Any] = set()
+    for call in calls:
+        if call[0] == "press":
+            down.add(call[1])
+        elif call[0] == "release":
+            down.discard(call[1])
+    return down
+
+
+def _sync(p: Any) -> None:
+    # key.down and key.up are never answered: a ping after them proves they were handled.
+    p.send("ping", {"t": 1})
+    p.recv_type("pong")
+
+
+def test_keys_held_for_a_game(isolated_home: Path) -> None:
+    devices, rec = recorder_devices()
+    app = make_app(isolated_home, input_devices=devices)
+    with TestClient(app) as client:
+        device_id, token, _ = pair_new(client, app)
+        with phone(client) as p:
+            p.resume(device_id, token)
+            for key in ("w", "d", "shift", "space"):
+                p.send("key.down", {"key": key})
+            p.send("key.down", {"key": "w"})  # the twice-a-second "still held"
+            _sync(p)
+            assert _held(rec.calls) == {"w", "d", "shift", "space"}
+            assert rec.calls.count(("press", "w")) == 1  # held, not pressed again
+            p.send("key.up", {"key": "d"})
+            p.send("key.up", {"key": "d"})  # a second key.up does nothing
+            _sync(p)
+            assert _held(rec.calls) == {"w", "shift", "space"}
+            assert rec.calls.count(("release", "d")) == 1
+
+
+def test_only_game_keys_can_be_held_and_at_most_six(isolated_home: Path) -> None:
+    devices, rec = recorder_devices()
+    app = make_app(isolated_home, input_devices=devices)
+    with TestClient(app) as client:
+        device_id, token, _ = pair_new(client, app)
+        with phone(client) as p:
+            p.resume(device_id, token)
+            for key in ("meta", "volume_up", "media_play_pause", "cmd", "x" * 20):
+                ack = p.ack_for(p.send("key.down", {"key": key}))
+                assert not ack["ok"]
+                assert ack["error"].startswith("Invalid key")
+            for key in "abcdef":
+                p.send("key.down", {"key": key})
+            ack = p.ack_for(p.send("key.down", {"key": "g"}))
+            assert ack["error"] == "At most 6 keys can be held at once."
+    assert _held(rec.calls) == set()  # all let go when the phone left
+    assert ("press", "g") not in rec.calls
+
+
+def test_a_dropped_phone_lets_go_of_its_keys(isolated_home: Path) -> None:
+    devices, rec = recorder_devices()
+    app = make_app(isolated_home, input_devices=devices)
+    with TestClient(app) as client:
+        device_id, token, _ = pair_new(client, app)
+        with phone(client) as p:
+            p.resume(device_id, token)
+            p.send("key.down", {"key": "w"})
+            p.send("key.down", {"key": "ctrl"})
+            _sync(p)
+            assert _held(rec.calls) == {"w", "ctrl"}
+    assert _held(rec.calls) == set()
+
+
+def test_keys_not_asked_for_again_are_let_go(isolated_home: Path) -> None:
+    devices, rec = recorder_devices()
+    app = make_app(isolated_home, input_devices=devices)
+    now = [100.0]
+    app.state.services.input.clock = lambda: now[0]
+    with TestClient(app) as client:
+        device_id, token, _ = pair_new(client, app)
+        with phone(client) as p:
+            p.resume(device_id, token)
+            p.send("key.down", {"key": "w"})
+            p.send("key.down", {"key": "space"})
+            _sync(p)
+            now[0] += 1.5
+            p.send("key.down", {"key": "w"})  # w is still held, space isn't asked for
+            _sync(p)
+            now[0] += 0.8
+            assert app.state.services.input.release_stale_keys() == ["space"]
+            assert _held(rec.calls) == {"w"}
+            now[0] += 2.5
+            assert app.state.services.input.release_stale_keys() == ["w"]
+            assert _held(rec.calls) == set()
+
+
+def test_key_up_still_works_while_paused(isolated_home: Path) -> None:
+    devices, rec = recorder_devices()
+    app = make_app(isolated_home, input_devices=devices)
+    with TestClient(app) as client:
+        device_id, token, _ = pair_new(client, app)
+        with phone(client) as p:
+            p.resume(device_id, token)
+            p.send("key.down", {"key": "w"})
+            _sync(p)
+            app.state.agent.config.remote_control_paused = True
+            p.send("key.down", {"key": "a"})  # refused while paused
+            p.send("key.up", {"key": "w"})
+            _sync(p)
+            assert _held(rec.calls) == set()
+            assert ("press", "a") not in rec.calls

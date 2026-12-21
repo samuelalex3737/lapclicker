@@ -164,3 +164,45 @@ describe('mouse', () => {
     expect(hid.send('volume.set', { level: 20 })).toBeNull()
   })
 })
+
+describe('keys held for a game', () => {
+  it('holds several keys and Shift at once, and sends only changes', () => {
+    const { hid, data } = target()
+    hid.send('key.down', { key: 'w' })
+    hid.send('key.down', { key: 'shift' })
+    hid.send('key.down', { key: 'd' })
+    hid.send('key.down', { key: 'w' }) // repeated while held: nothing new to send
+    hid.send('key.up', { key: 'w' })
+    hid.send('key.up', { key: 'shift' })
+    expect(data()).toEqual([
+      '1:00001a0000000000', // w
+      '1:02001a0000000000', // shift + w
+      '1:02001a0700000000', // shift + w + d
+      '1:0200070000000000', // w let go
+      '1:0000070000000000', // shift let go, d still held
+    ])
+  })
+
+  it('holds at most six keys, like any keyboard', () => {
+    const { hid, data } = target()
+    for (const key of ['a', 'b', 'c', 'd', 'e', 'f', 'g'] as const) hid.send('key.down', { key })
+    expect(data().at(-1)).toBe('1:0000040506070809')
+    expect(data()).toHaveLength(6)
+  })
+
+  it('a tap while keys are held puts them back afterwards', () => {
+    const { hid, data } = target()
+    hid.send('key.down', { key: 'w' })
+    hid.send('key.press', { key: 'r', modifiers: [] })
+    expect(data()).toEqual(['1:00001a0000000000', '1:0000150000000000', '1:0000000000000000', '1:00001a0000000000'])
+  })
+
+  it('letting go of everything also lets go of held keys', () => {
+    const { hid, data } = target()
+    hid.send('key.down', { key: 'space' })
+    hid.release()
+    hid.send('key.down', { key: 'w' })
+    expect(data()).toContain('1:0000000000000000')
+    expect(data().at(-1)).toBe('1:00001a0000000000')
+  })
+})

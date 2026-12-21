@@ -8,7 +8,7 @@
  * decides the character, and characters a US keyboard has no key for can't be typed.
  */
 import type { HostOs } from './keys.ts'
-import type { ClientPayload, ClientType, KeyName, Modifier } from './protocol.ts'
+import type { ClientPayload, ClientType, HoldKeyName, KeyName, Modifier } from './protocol.ts'
 
 export const REPORT_KEYBOARD = 1
 export const REPORT_MOUSE = 2
@@ -134,6 +134,14 @@ function keyboardReport(modifiers: number, usage: number): HidReport {
   return { id: REPORT_KEYBOARD, data: toHex([modifiers, 0, usage, 0, 0, 0, 0, 0]) }
 }
 
+/** Keys held at once (games): modifier bits plus up to six keys, the standard for keyboards. */
+export function heldReport(modifiers: number, usages: readonly number[]): HidReport {
+  const keys = [...usages.slice(0, 6), 0, 0, 0, 0, 0, 0].slice(0, 6)
+  return { id: REPORT_KEYBOARD, data: toHex([modifiers, 0, ...keys]) }
+}
+
+const HOLD_MODIFIER_BITS: Partial<Record<HoldKeyName, number>> = { ctrl: 0x01, shift: 0x02, alt: 0x04 }
+
 const KEYS_UP = keyboardReport(0, 0)
 
 /** Press and release one key, with its modifiers. */
@@ -194,6 +202,9 @@ export class HidTarget {
   private buttons = 0
   private wheel = 0
   private pan = 0
+  /** Keys held for a game (key.down): modifier bits and up to six other keys. */
+  private heldModifiers = 0
+  private held: number[] = []
 
   constructor(
     private readonly emit: (batch: HidBatch) => void,
@@ -228,13 +239,21 @@ export class HidTarget {
         break
       case 'key.press':
         this.keys(keyReports(message.payload.key, message.payload.modifiers ?? []))
+        this.restoreHeld()
         break
       case 'key.text': {
         const { reports, skipped } = textReports(message.payload.text)
         this.keys(reports)
+        this.restoreHeld()
         if (skipped.length > 0) this.onSkipped(skipped)
         break
       }
+      case 'key.down':
+        this.hold(message.payload.key, true)
+        break
+      case 'key.up':
+        this.hold(message.payload.key, false)
+        break
       default:
         // Everything else (volume level, preview, launcher...) needs the laptop program.
         return null
@@ -247,7 +266,31 @@ export class HidTarget {
     this.buttons = 0
     this.wheel = 0
     this.pan = 0
+    this.heldModifiers = 0
+    this.held = []
     this.keys(releaseReports())
+  }
+
+  private hold(key: HoldKeyName, down: boolean): void {
+    const bit = HOLD_MODIFIER_BITS[key]
+    const before = `${String(this.heldModifiers)}:${this.held.join(',')}`
+    if (bit !== undefined) {
+      this.heldModifiers = down ? this.heldModifiers | bit : this.heldModifiers & ~bit
+    } else {
+      const usage = keyUsage(key)
+      if (usage === null) return
+      if (!down) this.held = this.held.filter((u) => u !== usage)
+      else if (!this.held.includes(usage) && this.held.length < 6) this.held = [...this.held, usage]
+    }
+    // key.down is repeated while a key stays held: only a change is sent.
+    if (`${String(this.heldModifiers)}:${this.held.join(',')}` !== before) {
+      this.keys([heldReport(this.heldModifiers, this.held)])
+    }
+  }
+
+  /** A tap ends with every key up: put back the keys a game is still holding. */
+  private restoreHeld(): void {
+    if (this.heldModifiers !== 0 || this.held.length > 0) this.keys([heldReport(this.heldModifiers, this.held)])
   }
 
   private keys(reports: HidReport[]): void {

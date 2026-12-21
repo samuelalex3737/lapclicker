@@ -109,7 +109,7 @@ const REPLY_TYPES: Partial<Record<ClientType, AgentType>> = {
 
 /** Messages that are pointless to replay later: input happens now or never. */
 export function isRealtime(type: ClientType): boolean {
-  return type.startsWith('input.') || type.startsWith('preview.') || type === 'ping'
+  return type.startsWith('input.') || type.startsWith('preview.') || type === 'ping' || type === 'key.down' || type === 'key.up'
 }
 
 export function backoffDelay(attempt: number): number {
