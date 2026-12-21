@@ -37,13 +37,17 @@ and `web/package.json` (a test keeps them equal).
 
 ## Submit it
 
-1. **Test it privately first.** Under *Pricing and availability*, choose a **private audience** with
-   your own Microsoft account, and submit. Only then can it be installed on a PC with Smart App Control.
+1. **Test it with the link first.** Under *Pricing and availability*, choose "available but not
+   discoverable" and *Direct link only*. Only then can it be installed on a PC with Smart App Control.
+   Make it discoverable once it works.
 2. **Packages:** upload the `.msix`.
-3. **Submission options, restricted capability `runFullTrust`.** Suggested answer:
-   > LapClicker is a desktop remote control. At its owner's request from a paired phone it moves the
-   > mouse, types, shows the screen, controls media and volume, and opens apps. Sandboxed apps can't
-   > do these. It runs as the signed-in user, never elevated, and only accepts paired phones.
+3. **Submission options, restricted capability `runFullTrust`.** At most 500 characters. The answer sent:
+   > Desktop (Win32) program packaged as MSIX. The PC's owner uses their own phone as its remote, which a
+   > sandboxed app can't do. When a paired phone asks, it moves the mouse, types and holds keys
+   > (SendInput), shows the screen, controls media, volume and power, and opens chosen apps. It runs in
+   > the background with a tray icon and answers on the local network. Phones pair with a code shown on
+   > the PC. Fixed list of actions, no commands from the phone, never runs as administrator, no server
+   > of ours.
 4. **Properties:** category *Utilities & tools*; personal information *Yes* (it shows the screen and
    handles the clipboard, on the local network only); privacy policy
    https://lapclicker.vercel.app/privacy/.
@@ -69,4 +73,6 @@ The package can only declare ports and network types, not "local network only". 
 ## Tested so far (2026-12-20)
 
 The package builds and Microsoft's `makeappx` accepts it; its manifest and the start at sign-in logic
-have tests. **It has not been installed or run as a Store app**: that needs the private submission above.
+have tests. Version 1.1.0
+was accepted by Partner Center and submitted for certification on 2026-12-21. **It has not been
+installed or run as a Store app yet.**
