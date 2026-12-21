@@ -118,6 +118,42 @@ npx cap sync android
 cd android && ./gradlew bundleRelease -PadmobAppId=ca-app-pub-XXXX~AAAA
 ```
 
+## Premium: gamer mode
+
+Premium is a monthly subscription sold through Google Play Billing (Play Billing Library 9.2.1,
+`LapClickerBillingPlugin.java`). It unlocks gamer mode; ads stay as they are.
+
+- **Gamer mode:** a movement stick (W A S D or arrows, eight directions), a look pad that moves the
+  mouse, Shoot and Scope (mouse buttons, and they also aim when the finger slides; Scope stays on
+  from one tap to the next, or only while held), Jump,
+  Crouch, and 0 to 8 extra buttons the person names and binds. Presets for Valorant and Krunker use
+  each game's default keys. Layouts are kept on the phone (`src/features/gamer/`).
+- **Wi-Fi mode** sends `key.down` / `key.up`, repeating `key.down` every 500 ms while a key is held
+  (the laptop lets go after 2 s without). **Bluetooth mode** sends real keyboard reports with up to
+  six keys and Shift, Ctrl and Alt at once. Games with anti-cheat (Valorant's Vanguard) generally
+  ignore keys and mouse movement made by software, which is what Wi-Fi mode does, so the app
+  points people to Bluetooth mode for those. This has not been tried with Valorant yet.
+- **Purchases are checked on the phone only:** Play is asked for an active, not suspended
+  subscription when the app starts, and the answer is remembered for offline use. There is no
+  server, so the check isn't proof against someone who rebuilds the app from the public source.
+- **Not in the browser page.** Gamer mode and billing are left out of the page the laptop serves.
+
+Set up in Play Console, once the app is uploaded:
+
+1. Monetize > Products > Subscriptions > Create subscription, product id `premium_monthly`
+   (it must match `PRODUCT_ID` in the plugin), name "LapClicker Premium".
+2. Add a base plan: auto-renewing, billing period 1 month. Price AED 5.00 for the United Arab
+   Emirates, and let Play set the other countries from it. Activate it.
+3. Optional: a free trial offer on that base plan. The app shows it by itself.
+4. Testing: add your Google account under Setup > License testing; test purchases are then free
+   and renew every few minutes. Install the app from the closed test track, not from an APK, for
+   Play to offer the product.
+
+To try gamer mode before Premium is on sale, build a copy with it unlocked:
+`VITE_PREMIUM_TEST=1 npm run build:android`, then `npx cap sync android` and `gradlew assembleDebug`.
+Settings then says "Test copy", and a release build refuses to start (`refusePremiumTestCopy` in
+`app/build.gradle`). Run the normal `npm run build:android` afterwards.
+
 ## Release to Google Play
 
 1. Create the upload key once and keep it safe (losing it means asking Google for a reset):
@@ -128,7 +164,8 @@ cd android && ./gradlew bundleRelease -PadmobAppId=ca-app-pub-XXXX~AAAA
 4. In Play Console: a closed test with at least 12 testers for 14 days (new personal accounts),
    then production.
 5. Data safety form: the app collects nothing itself. The AdMob SDK collects the advertising ID,
-   device and app interaction data for ads. Declare "Contains ads".
+   device and app interaction data for ads. Google Play Billing handles purchases (declare
+   purchase history as collected by Google Play). Declare "Contains ads" and "In-app purchases".
 6. Privacy policy: required. It must say the remote control stays on the local network and that
    ads are served by Google AdMob, which uses the advertising ID.
 7. `app-ads.txt` on the developer website listed in Play Console, with the line AdMob gives you.

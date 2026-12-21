@@ -149,6 +149,9 @@ whatever address the router gives them, and is free with ads. Its Bluetooth mode
 mouse, keyboard and media remote with nothing installed on the laptop. Build it yourself with
 [docs/ANDROID.md](docs/ANDROID.md). The page the laptop serves stays ad-free.
 
+**Premium (Android app):** gamer mode, a stick, a look pad and buttons you bind yourself, with
+presets for Valorant and Krunker. A monthly subscription through Google Play.
+
 ## Docs
 
 - [Architecture](docs/ARCHITECTURE.md)

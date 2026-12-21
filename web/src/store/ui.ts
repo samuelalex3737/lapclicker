@@ -3,7 +3,7 @@ import type { Mode } from '../lib/adaptive.ts'
 import type { Theme } from '../lib/color.ts'
 
 export type TabId = 'now' | 'trackpad' | 'keys' | 'launch' | 'more'
-export type MoreScreen = 'menu' | 'scenes' | 'timer' | 'power' | 'ai' | 'send' | 'layouts' | 'laptops' | 'devices' | 'settings'
+export type MoreScreen = 'menu' | 'scenes' | 'timer' | 'power' | 'ai' | 'send' | 'layouts' | 'laptops' | 'devices' | 'settings' | 'gamer'
 
 export interface ToastItem {
   id: number

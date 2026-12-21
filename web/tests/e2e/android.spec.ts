@@ -317,3 +317,191 @@ test('Bluetooth mode: every button text and icon sits in the middle', async ({ p
   }
   expect(found).toEqual([])
 })
+
+// ---------------------------------------------------------------- gamer mode (Premium)
+
+async function premium(page: Page, owned: boolean) {
+  await page.addInitScript((has) => {
+    sessionStorage.setItem('lapclicker.hintsSeen', '1')
+    window.__lapclickerBilling = { premium: has }
+  }, owned)
+}
+
+/** Drags from the middle of an element by (dx, dy) with one finger (a mouse pointer here). */
+async function drag(page: Page, testId: string, dx: number, dy: number) {
+  const box = await page.getByTestId(testId).boundingBox()
+  if (box === null) throw new Error(`no ${testId}`)
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + dx, y + dy, { steps: 4 })
+  return async () => {
+    await page.mouse.up()
+  }
+}
+
+test('gamer mode is Premium: the price from Google Play, then one tap to buy', async ({ page }) => {
+  const agent = new FakeAgent({ sessions: [], context: null, seedBrowserPairing: false })
+  await agent.install(page)
+  await premium(page, false)
+  await bluetooth(page, { hosts: [PC] })
+  await page.getByRole('button', { name: /SAMS-LAPTOP/ }).click()
+  await tab(page, 'Games')
+  await expect(page.getByText('Part of LapClicker Premium')).toBeVisible()
+  await expect(page.getByText('AED 5.00', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start gamer mode' })).toHaveCount(0)
+  await expectTapTargets(page)
+  await page.getByRole('button', { name: 'Get Premium' }).click()
+  await expect(page.getByText('Premium is on. Have fun!')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start gamer mode' })).toBeVisible()
+})
+
+test('gamer mode over Bluetooth: the stick holds W, shoot holds the button, dragging aims, closing lets go', async ({ page }) => {
+  const agent = new FakeAgent({ sessions: [], context: null, seedBrowserPairing: false })
+  await agent.install(page)
+  await premium(page, true)
+  await bluetooth(page, { hosts: [PC] })
+  await page.getByRole('button', { name: /SAMS-LAPTOP/ }).click()
+  await tab(page, 'Games')
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.getByRole('button', { name: 'Start gamer mode' }).click()
+  await expect(page.getByRole('dialog', { name: 'Gamer mode' })).toBeVisible()
+  await expectTapTargets(page)
+
+  const before = (await reports(page)).length
+  const letGo = await drag(page, 'gamer-stick', 0, -80)
+  await expect.poll(async () => (await reports(page)).slice(before)).toContain('1:00001a0000000000') // W held
+  await letGo()
+  await expect.poll(async () => (await reports(page)).at(-1)).toBe('1:0000000000000000')
+
+  const shoot = page.getByRole('button', { name: 'Shoot (Left click)' })
+  const box = await shoot.boundingBox()
+  if (box === null) throw new Error('no shoot button')
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await expect(shoot).toHaveAttribute('aria-pressed', 'true')
+  await page.mouse.move(box.x + box.width / 2 - 30, box.y + box.height / 2, { steps: 3 })
+  const held = await reports(page)
+  expect(held.some((r) => r.startsWith('2:01'))).toBe(true) // left button down
+  expect(held.some((r) => /^2:01[0-9a-f]{4}/.test(r) && !r.startsWith('2:010000'))).toBe(true) // moved while held
+  await page.mouse.up()
+  await expect.poll(async () => (await reports(page)).at(-1)).toBe('2:00000000000000')
+
+  // Closing lets go of whatever another finger still holds (here the stick, with W).
+  await drag(page, 'gamer-stick', 0, -80)
+  await expect.poll(async () => (await reports(page)).at(-1)).toBe('1:00001a0000000000')
+  await page.getByRole('button', { name: 'Close gamer mode' }).evaluate((b: HTMLElement) => {
+    b.click()
+  })
+  await expect(page.getByRole('dialog', { name: 'Gamer mode' })).toHaveCount(0)
+  await expect.poll(async () => (await reports(page)).at(-1)).toBe('1:0000000000000000')
+  await page.mouse.up()
+})
+
+test('gamer mode over Wi-Fi: key.down repeats while held, key.up on letting go', async ({ page }) => {
+  const agent = new FakeAgent({ sessions: [], context: null })
+  await agent.install(page)
+  await premium(page, true)
+  await savedLaptop(page, HOME.host)
+  await announce(page, [HOME])
+  await page.goto('/')
+  await expect(page.getByRole('status').first()).toContainText('Connected to ', { timeout: 15_000 })
+  await tab(page, 'More')
+  await page.getByRole('button', { name: /^Gamer mode/ }).click()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.getByRole('button', { name: 'Start gamer mode' }).click()
+
+  const letGo = await drag(page, 'gamer-stick', 70, -70) // up and right: W and D
+  await expect.poll(() => agent.of('key.down').map((m) => (m.payload as { key: string }).key)).toEqual(expect.arrayContaining(['w', 'd']))
+  const first = agent.of('key.down').length
+  await expect.poll(() => agent.of('key.down').length, { timeout: 3000 }).toBeGreaterThan(first) // "still held"
+  await letGo()
+  await expect.poll(() => agent.of('key.up').map((m) => (m.payload as { key: string }).key).sort()).toEqual(['d', 'w'])
+
+  await page.getByRole('button', { name: 'Jump (Space)' }).click()
+  await expect.poll(() => agent.of('key.up').map((m) => (m.payload as { key: string }).key)).toContain('space')
+})
+
+test('gamer mode buttons: choose how many extras and what each presses, kept on the phone', async ({ page }) => {
+  const agent = new FakeAgent({ sessions: [], context: null, seedBrowserPairing: false })
+  await agent.install(page)
+  await premium(page, true)
+  await bluetooth(page, { hosts: [PC] })
+  await page.getByRole('button', { name: /SAMS-LAPTOP/ }).click()
+  await tab(page, 'Games')
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.getByRole('button', { name: 'Start gamer mode' }).click()
+  await page.getByLabel('Game', { exact: true }).selectOption('krunker')
+  await expect(page.getByRole('button', { name: 'Crouch (Shift)' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Melee (Q)' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Buttons', exact: true }).click()
+  const sheet = page.getByRole('dialog', { name: 'Krunker buttons' })
+  await sheet.getByRole('button', { name: 'One more button' }).click()
+  await sheet.getByLabel('Name').last().fill('Spray')
+  await sheet.getByLabel('Presses').last().selectOption('key:t')
+  await page.getByRole('button', { name: 'Close', exact: true }).click({ position: { x: 12, y: 12 } }) // a tap beside the sheet
+  await expect(page.getByRole('button', { name: 'Spray (T)' })).toBeVisible()
+
+  await page.reload()
+  await page.getByRole('button', { name: /SAMS-LAPTOP/ }).click()
+  await tab(page, 'Games')
+  await page.getByRole('button', { name: 'Start gamer mode' }).click()
+  await expect(page.getByRole('button', { name: 'Spray (T)' })).toBeVisible()
+})
+
+test('gamer mode scope: one tap stays scoped while shooting, the next lets go, and Hold is a choice', async ({ page }) => {
+  const agent = new FakeAgent({ sessions: [], context: null, seedBrowserPairing: false })
+  await agent.install(page)
+  await premium(page, true)
+  await bluetooth(page, { hosts: [PC] })
+  await page.getByRole('button', { name: /SAMS-LAPTOP/ }).click()
+  await tab(page, 'Games')
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.getByRole('button', { name: 'Start gamer mode' }).click()
+  const scope = page.getByRole('button', { name: 'Scope (Right click)' })
+  const last = async () => (await reports(page)).at(-1)
+
+  await scope.click()
+  await expect(scope).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(last).toBe('2:02000000000000') // right button stays down
+  await page.getByRole('button', { name: 'Shoot (Left click)' }).click()
+  await expect.poll(() => reports(page)).toContain('2:03000000000000') // shooting while scoped
+  await expect.poll(last).toBe('2:02000000000000')
+  await scope.click()
+  await expect(scope).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(last).toBe('2:00000000000000')
+
+  // Losing the app's focus while scoped lets go on the laptop and on the button.
+  await scope.click()
+  await expect.poll(last).toBe('2:02000000000000')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await expect(scope).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(last).toBe('2:00000000000000')
+
+  await page.getByRole('button', { name: 'Buttons', exact: true }).click()
+  await page.getByRole('radio', { name: 'Hold' }).click()
+  await page.getByRole('button', { name: 'Close', exact: true }).click({ position: { x: 12, y: 12 } })
+  await scope.click()
+  await expect(scope).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(last).toBe('2:00000000000000')
+
+  // With all eight extras, nothing overlaps or leaves the screen, on small phones too.
+  for (const [width, height] of [[640, 320], [740, 360], [844, 390], [930, 430]] as const) {
+    await page.setViewportSize({ width, height })
+    const clashes = await page.getByRole('dialog', { name: 'Gamer mode' }).evaluate((dialog) => {
+      const parts = [...dialog.querySelectorAll<HTMLElement>('button, select, [data-testid="gamer-stick"]')].map((el) => ({ name: el.getAttribute('aria-label') ?? el.textContent, r: el.getBoundingClientRect() }))
+      const out: string[] = []
+      parts.forEach((a, i) => {
+        if (a.r.left < 0 || a.r.top < 0 || a.r.right > innerWidth || a.r.bottom > innerHeight) out.push(`${a.name} leaves the screen`)
+        for (const b of parts.slice(i + 1)) {
+          if (a.r.left < b.r.right - 1 && b.r.left < a.r.right - 1 && a.r.top < b.r.bottom - 1 && b.r.top < a.r.bottom - 1) out.push(`${a.name} overlaps ${b.name}`)
+        }
+      })
+      return out
+    })
+    expect(clashes, `${String(width)}x${String(height)}`).toEqual([])
+    await page.screenshot({ path: test.info().outputPath(`gamer-${String(width)}.png`) })
+  }
+})

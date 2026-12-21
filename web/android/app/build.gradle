@@ -7,8 +7,8 @@ android {
         applicationId "io.github.samuelalex3737.lapclicker"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "1.4.1"
+        versionCode 8
+        versionName "1.5.1"
         // Google's test AdMob app id unless the release build passes -PadmobAppId=ca-app-pub-...~...
         manifestPlaceholders = [
             admobAppId: project.findProperty("admobAppId") ?: "ca-app-pub-3940256099942544~3347511713"
@@ -56,6 +56,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Premium (gamer mode) is sold through Google Play Billing, the only way Play allows.
+    implementation "com.android.billingclient:billing:9.2.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
@@ -71,4 +73,18 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+// The copy with Premium unlocked for testing must never become a release for Google Play.
+tasks.register('refusePremiumTestCopy') {
+    doLast {
+        fileTree('src/main/assets/public').matching { include '**/*.js' }.each { file ->
+            if (file.getText('UTF-8').contains('lapclicker-premium-test-copy')) {
+                throw new GradleException("Premium is unlocked in this build (VITE_PREMIUM_TEST). Run npm run build:android and npx cap sync android first.")
+            }
+        }
+    }
+}
+tasks.configureEach { task ->
+    if (task.name == 'preReleaseBuild') task.dependsOn 'refusePremiumTestCopy'
 }

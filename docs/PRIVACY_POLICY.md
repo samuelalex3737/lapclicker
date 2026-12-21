@@ -1,6 +1,6 @@
 # LapClicker privacy policy
 
-Last updated: 20 December 2026
+Last updated: 21 December 2026
 
 LapClicker lets you control your own laptop from your phone. There is no LapClicker account and no
 LapClicker server: we don't receive or store anything about you.
@@ -41,6 +41,13 @@ IP address and how you interact with ads, to show and measure them. In some regi
 and can change your choice in the app's settings. You can reset or delete the advertising ID in
 Android's settings. See https://policies.google.com/technologies/partner-sites. The laptop program and
 its browser page have no ads.
+
+## Premium in the Android app
+
+Premium is a subscription bought through Google Play, under Google's own terms and privacy policy.
+We never see your card or payment details. The app only asks Google Play whether your Google account
+has an active Premium subscription, and remembers the answer on your phone. Cancel it in Google Play
+at any time.
 
 ## This website
 

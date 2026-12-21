@@ -9,6 +9,7 @@ import { ads } from '../ads/ads.ts'
 import { BluetoothApp } from '../features/bluetooth/BluetoothApp.tsx'
 import { PickLaptop } from '../features/laptops/PickLaptop.tsx'
 import { startBluetooth, useBluetooth } from '../store/bluetooth.ts'
+import { startPremium } from '../store/premium.ts'
 import { book, startDiscovery, useBook, usePicker } from '../store/laptops.ts'
 import { client, useConnection } from '../store/remote.ts'
 import { ToastHost } from '../ui/Toast.tsx'
@@ -29,6 +30,7 @@ export function AndroidApp() {
 
   useEffect(() => {
     // A saved laptop seen at a new address: reconnect there straight away.
+    void startPremium()
     void startDiscovery(() => {
       if (!useBluetooth.getState().active && client.getSnapshot().status.kind !== 'connected') client.restart()
     })

@@ -1,6 +1,7 @@
-import { LogOut } from 'lucide-react'
+import { Crown, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { ads } from '../../ads/ads.ts'
+import { managePremium, PREMIUM_TEST, restorePremium, usePremium } from '../../store/premium.ts'
 import { client, useConnection } from '../../store/remote.ts'
 import { Button } from '../../ui/Button.tsx'
 import { useUi } from '../../store/ui.ts'
@@ -73,6 +74,7 @@ export function SettingsScreen() {
       >
         {confirmForget ? 'Tap again to forget this laptop' : 'Forget this laptop on this phone'}
       </Button>
+      {__ANDROID__ && <PremiumCard />}
       {__ANDROID__ && ads.privacyOptionsRequired() && (
         <Button
           variant="secondary"
@@ -85,5 +87,31 @@ export function SettingsScreen() {
       )}
       <p className="text-center text-xs text-[var(--color-text-tertiary)]">LapClicker {__APP_VERSION__}{__ANDROID__ ? ' for Android' : ''}</p>
     </div>
+  )
+}
+
+/** Premium in the Android app: whether it's on, and Google Play's page to cancel it. */
+function PremiumCard() {
+  const { premium, busy, message, error } = usePremium()
+  return (
+    <Card className="flex flex-col gap-2">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">Premium</h2>
+      <p className="flex items-center gap-2 text-base font-medium">
+        <Crown className="h-4 w-4 text-[var(--color-warn)]" aria-hidden="true" />
+        {PREMIUM_TEST !== null ? <span data-build={PREMIUM_TEST}>Test copy: Premium is unlocked</span> : premium ? 'Premium is on: gamer mode' : 'Not subscribed. Gamer mode is in More.'}
+      </p>
+      {message !== null && <p role="status" className="text-sm text-[var(--color-text-secondary)]">{message}</p>}
+      {error !== null && <p role="alert" className="text-sm text-[var(--color-danger)]">{error}</p>}
+      <div className="flex gap-2">
+        {premium && (
+          <Button className="flex-1" onClick={managePremium}>
+            Manage in Google Play
+          </Button>
+        )}
+        <Button className="flex-1" disabled={busy} onClick={() => void restorePremium()}>
+          Restore purchase
+        </Button>
+      </div>
+    </Card>
   )
 }

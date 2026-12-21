@@ -3,7 +3,7 @@
  * trackpad and keys as Wi-Fi mode; what needs the laptop program (screen, Now Playing, files...)
  * isn't here.
  */
-import { Captions, FastForward, Keyboard, Laptop, Maximize, Music2, Play, Rewind, SkipBack, SkipForward, Touchpad, Volume1, Volume2, VolumeX, type LucideIcon } from 'lucide-react'
+import { Captions, FastForward, Gamepad2, Keyboard, Laptop, Maximize, Music2, Play, Rewind, SkipBack, SkipForward, Touchpad, Volume1, Volume2, VolumeX, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { BannerSlot } from '../../ads/BannerSlot.tsx'
 import { ConnectedTo } from '../../app/ConnectedTo.tsx'
@@ -19,15 +19,17 @@ import { Button } from '../../ui/Button.tsx'
 import { Card, SegmentedControl, StatusPill } from '../../ui/primitives.tsx'
 import { KeyPad } from '../keyboard/KeyPad.tsx'
 import { Trackpad } from '../trackpad/Trackpad.tsx'
+import { GamerStart } from '../gamer/GamerStart.tsx'
 import { BluetoothSetup } from './BluetoothSetup.tsx'
 import { UpgradeCard, UpgradeSheet, WifiTease } from './WifiUpgrade.tsx'
 
-type Tab = 'trackpad' | 'keys' | 'media' | 'laptop'
+type Tab = 'trackpad' | 'keys' | 'media' | 'games' | 'laptop'
 
 const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
   { id: 'trackpad', label: 'Trackpad', Icon: Touchpad },
   { id: 'keys', label: 'Keys', Icon: Keyboard },
   { id: 'media', label: 'Media', Icon: Music2 },
+  { id: 'games', label: 'Games', Icon: Gamepad2 },
   { id: 'laptop', label: 'Laptop', Icon: Laptop },
 ]
 
@@ -158,6 +160,11 @@ function BluetoothRemote() {
             </>
           ) : tab === 'media' ? (
             <MediaTab />
+          ) : tab === 'games' ? (
+            <>
+              <h1 className="sr-only">Games</h1>
+              <GamerStart target={bluetoothTarget} mode="bluetooth" />
+            </>
           ) : (
             <LaptopTab />
           )}
