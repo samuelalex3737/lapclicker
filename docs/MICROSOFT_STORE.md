@@ -56,6 +56,18 @@ and `web/package.json` (a test keeps them equal).
    > open the dashboard's QR code on a phone on the same Wi-Fi. No account is needed.
 6. Store listing: description, at least one screenshot, the age rating questions.
 
+## Send an update
+
+Only once the version before it has been published: a submission in certification can't be changed
+without cancelling it.
+
+1. Raise the version (three files, above) and build the package.
+2. In Partner Center, open LapClicker and start an update of the submission.
+3. **Packages:** upload the new `.msix` and remove the older one.
+4. **Store listing:** fill in "What's new in this version", and replace the pictures and the 300 x 300
+   logo if the look changed.
+5. Submit. The other sections keep their answers.
+
 After it is public, put the Store link into `web/src/lib/site.ts`, so Bluetooth mode's "Open the page
 on my laptop" leads there.
 
@@ -74,5 +86,6 @@ The package can only declare ports and network types, not "local network only". 
 
 The package builds and Microsoft's `makeappx` accepts it; its manifest and the start at sign-in logic
 have tests. Version 1.1.0
-was accepted by Partner Center and submitted for certification on 2026-12-21. **It has not been
-installed or run as a Store app yet.**
+was accepted by Partner Center and submitted for certification on 2026-12-21. Version 1.1.1, with the
+new logo, is built and waits for 1.1.0 to be published. **Neither has been installed or run as a Store
+app yet.**
