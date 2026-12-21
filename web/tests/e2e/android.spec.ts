@@ -505,3 +505,111 @@ test('gamer mode scope: one tap stays scoped while shooting, the next lets go, a
     await page.screenshot({ path: test.info().outputPath(`gamer-${String(width)}.png`) })
   }
 })
+
+/** A real finger, not a mouse: the tabs change on touch swipes only. */
+async function fingerSwipe(page: Page, from: { x: number; y: number }, dx: number) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] })
+  for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + (dx * i) / 6, y: from.y }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await cdp.detach()
+}
+
+test('gamer mode: swiping to look around never changes the app tab underneath', async ({ page }) => {
+  const agent = new FakeAgent({ sessions: [], context: null })
+  await agent.install(page)
+  await premium(page, true)
+  await savedLaptop(page, HOME.host)
+  await announce(page, [HOME])
+  await page.goto('/')
+  await expect(page.getByRole('status').first()).toContainText('Connected to ', { timeout: 15_000 })
+  await tab(page, 'More')
+  await page.getByRole('button', { name: /^Gamer mode/ }).click()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.getByRole('button', { name: 'Start gamer mode' }).click()
+  const box = await page.getByTestId('gamer-look').boundingBox()
+  if (box === null) throw new Error('no look pad')
+  const start = { x: box.x + 60, y: box.y + 60 }
+  for (const dx of [220, 220, 160]) {
+    await fingerSwipe(page, start, dx)
+    await fingerSwipe(page, { x: start.x + dx, y: start.y }, -dx)
+  }
+  await expect(page.getByRole('dialog', { name: 'Gamer mode' })).toBeVisible()
+  await expect.poll(() => agent.of('input.move').length).toBeGreaterThan(10)
+  await page.getByRole('button', { name: 'Close gamer mode' }).click()
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'More' })).toHaveAttribute('aria-current', 'page')
+})
+
+async function wifiRemote(page: Page, owned: boolean, ctx: object | null = null) {
+  const agent = new FakeAgent({ sessions: [], context: ctx })
+  await agent.install(page)
+  await premium(page, owned)
+  await savedLaptop(page, HOME.host)
+  await announce(page, [HOME])
+  await page.goto('/')
+  await expect(page.getByRole('status').first()).toContainText('Connected to ', { timeout: 15_000 })
+  return agent
+}
+const KRUNKER = context({ app: 'Brave', processName: 'brave.exe', windowTitle: 'Krunker - Brave', site: null })
+const VALORANT = context({ app: 'VALORANT', processName: 'VALORANT-Win64-Shipping.exe', windowTitle: 'VALORANT', category: 'other', site: null })
+
+test('a game open on the laptop offers gamer mode, with its buttons ready', async ({ page }) => {
+  await wifiRemote(page, true, KRUNKER)
+  await expect(page.getByText('Play Krunker?')).toBeVisible()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Gamer mode' })
+  await expect(dialog.getByRole('button', { name: 'Melee (Q)' })).toBeVisible()
+  // Full screen and sideways while playing, back to normal after.
+  await page.getByRole('button', { name: 'Close gamer mode' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect((await page.evaluate(() => window.__lapclickerGameScreen ?? [])).at(0)).toBe(true)
+  expect((await page.evaluate(() => window.__lapclickerGameScreen ?? [])).at(-1)).toBe(false)
+  // Dismissed, it stays away.
+  await page.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(page.getByText('Play Krunker?')).toHaveCount(0)
+})
+
+test('Valorant, or no Premium yet, opens the gamer mode page instead', async ({ page }) => {
+  await wifiRemote(page, true, VALORANT)
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(page.getByRole('radio', { name: 'Games' })).toBeChecked()
+  await expect(page.getByText(/For games with anti-cheat, like Valorant, use Bluetooth mode/)).toBeVisible()
+  await expect(page.getByText('Play Valorant?')).toHaveCount(0) // already there
+})
+
+test('gamer mode is in sight: Games on the Trackpad tab, and first in More', async ({ page }) => {
+  await wifiRemote(page, false)
+  for (const [width, height, name] of [[390, 780, 'upright'], [360, 600, 'small'], [640, 320, 'sideways']] as const) {
+    await page.setViewportSize({ width, height })
+    await tab(page, 'Trackpad')
+    await page.getByRole('radio', { name: 'Games' }).click()
+    await expect(page.getByRole('button', { name: 'Get Premium' })).toBeVisible()
+    await page.waitForTimeout(600)
+    expect(await offCentre(page), `${name} games`).toEqual([])
+    await expectTapTargets(page)
+    await page.screenshot({ path: test.info().outputPath(`games-${name}.png`) })
+    await tab(page, 'More')
+    await expect(page.getByRole('list').locator('main button, button').first()).toBeVisible()
+    await page.waitForTimeout(600)
+    expect(await offCentre(page), `${name} more`).toEqual([])
+    await page.screenshot({ path: test.info().outputPath(`more-${name}.png`) })
+  }
+})
+
+test('gamer mode is introduced once, from the second start on', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('lapclicker.starts') === null) localStorage.setItem('lapclicker.starts', '1')
+  })
+  await wifiRemote(page, false)
+  const intro = page.getByRole('dialog', { name: 'New: gamer mode' })
+  await expect(intro).toBeVisible({ timeout: 8000 })
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: test.info().outputPath('intro.png') })
+  await intro.getByRole('button', { name: 'Show me' }).click()
+  await expect(page.getByRole('radio', { name: 'Games' })).toBeChecked()
+  await page.reload()
+  await expect(page.getByRole('status').first()).toContainText('Connected to ', { timeout: 15_000 })
+  await page.waitForTimeout(3500)
+  await expect(intro).toHaveCount(0)
+})

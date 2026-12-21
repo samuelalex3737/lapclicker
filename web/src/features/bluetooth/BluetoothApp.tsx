@@ -163,7 +163,7 @@ function BluetoothRemote() {
           ) : tab === 'games' ? (
             <>
               <h1 className="sr-only">Games</h1>
-              <GamerStart target={bluetoothTarget} mode="bluetooth" />
+              <GamerStart mode="bluetooth" />
             </>
           ) : (
             <LaptopTab />

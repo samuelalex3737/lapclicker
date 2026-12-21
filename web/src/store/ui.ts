@@ -3,6 +3,7 @@ import type { Mode } from '../lib/adaptive.ts'
 import type { Theme } from '../lib/color.ts'
 
 export type TabId = 'now' | 'trackpad' | 'keys' | 'launch' | 'more'
+export type Surface = 'trackpad' | 'screen' | 'air' | 'games'
 export type MoreScreen = 'menu' | 'scenes' | 'timer' | 'power' | 'ai' | 'send' | 'layouts' | 'laptops' | 'devices' | 'settings' | 'gamer'
 
 export interface ToastItem {
@@ -41,6 +42,11 @@ interface UiState {
   /** -1 or 1: which way the last tab change went, for the slide animation. */
   direction: number
   more: MoreScreen
+  /** What the Trackpad tab shows. `games` exists in the Android app only. */
+  surface: Surface
+  setSurface: (surface: Surface) => void
+  /** Opens the Trackpad tab at gamer mode. */
+  showGames: () => void
   toast: ToastItem | null
   setTab: (tab: TabId) => void
   setMore: (screen: MoreScreen) => void
@@ -132,6 +138,14 @@ export const useUi = create<UiState>((set, get) => ({
     }
     applyTheme(theme)
     set({ theme })
+  },
+  surface: 'trackpad',
+  setSurface: (surface) => {
+    set({ surface })
+  },
+  showGames: () => {
+    set({ surface: 'games' })
+    get().setTab('trackpad')
   },
   timerThen: 'pause',
   setTimerThen: (timerThen) => {

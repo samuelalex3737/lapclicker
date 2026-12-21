@@ -1,20 +1,20 @@
 /** Where gamer mode starts: the button to play with Premium, or what Premium is and how to get it. */
 import { Bluetooth, Crown, Gamepad2, Loader2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { periodWords } from '../../lib/billing.ts'
-import type { InputTarget } from '../../lib/ws.ts'
+import { playGame, type GameLink } from '../../store/gamer.ts'
 import { buyPremium, restorePremium, startPremium, usePremium } from '../../store/premium.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Card } from '../../ui/primitives.tsx'
-import { GamerMode } from './GamerMode.tsx'
+import { GamerArt } from './GamerArt.tsx'
 
-export function GamerStart({ target, mode }: { target: InputTarget; mode: 'wifi' | 'bluetooth' }) {
+export function GamerStart({ mode }: { mode: GameLink }) {
   const premium = usePremium((s) => s.premium)
-  const [playing, setPlaying] = useState(false)
 
   return (
     <div className="flex flex-col gap-3 short:gap-2">
-      <Card className="flex flex-col gap-3 short:gap-2">
+      {/* Sideways the offer stands beside the text, so its buttons are in sight. */}
+      <Card className="flex flex-col gap-3 short:gap-2 land:grid land:grid-cols-2 land:items-center land:gap-x-4 land:gap-y-2">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-surface-strong)]" aria-hidden="true">
             <Gamepad2 className="h-6 w-6" />
@@ -24,16 +24,18 @@ export function GamerStart({ target, mode }: { target: InputTarget; mode: 'wifi'
             <p className="text-sm text-[var(--color-text-secondary)]">Move with your left thumb, aim and shoot with your right.</p>
           </div>
         </div>
-        <p className="text-sm text-[var(--color-text-secondary)]">
+        <GamerArt className="mx-auto w-full max-w-[17rem] short:hidden land:hidden" />
+        <p className="text-sm text-[var(--color-text-secondary)] land:col-start-1">
           Ready for Valorant and Krunker, or set the buttons for any game: jump, crouch, shoot, scope and up to 8 more.
         </p>
         {premium ? (
           <Button
+            className="land:col-start-2 land:row-span-2 land:row-start-1"
             variant="primary"
             size="lg"
             icon={<Gamepad2 className="h-5 w-5" aria-hidden="true" />}
             onClick={() => {
-              setPlaying(true)
+              playGame(mode)
             }}
           >
             Start gamer mode
@@ -50,14 +52,6 @@ export function GamerStart({ target, mode }: { target: InputTarget; mode: 'wifi'
             : 'For games with anti-cheat, like Valorant, use Bluetooth mode: the laptop then sees a real keyboard and mouse. Browser games like Krunker work over Wi-Fi too.'}
         </p>
       </Card>
-      {playing && (
-        <GamerMode
-          target={target}
-          onClose={() => {
-            setPlaying(false)
-          }}
-        />
-      )}
     </div>
   )
 }
@@ -71,7 +65,7 @@ function PremiumOffer() {
   const onSale = product?.available === true && product.price !== undefined
 
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--radius-control)] bg-[var(--color-surface-strong)] p-3">
+    <div className="flex flex-col gap-3 rounded-[var(--radius-control)] bg-[var(--color-surface-strong)] p-3 land:col-start-2 land:row-span-2 land:row-start-1 land:gap-2 land:p-2.5">
       <div className="flex items-center gap-2">
         <Crown className="h-5 w-5 text-[var(--color-warn)]" aria-hidden="true" />
         <p className="font-semibold">Part of LapClicker Premium</p>

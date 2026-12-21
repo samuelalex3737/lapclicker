@@ -22,6 +22,8 @@ export interface LapClickerNativePlugin {
   stopDiscovery(): Promise<void>
   addListener(event: 'laptopFound', listener: (laptop: FoundLaptop) => void): Promise<PluginListenerHandle>
   addListener(event: 'laptopLost', listener: (laptop: { agentId: string }) => void): Promise<PluginListenerHandle>
+  /** Gamer mode's screen: sideways, full screen, awake, with Android's edge swipes left to the game. */
+  gameScreen(options: { on: boolean }): Promise<void>
   secureGet(options: { key: string }): Promise<{ value: string | null }>
   secureSet(options: { key: string; value: string }): Promise<void>
   secureRemove(options: { key: string }): Promise<void>

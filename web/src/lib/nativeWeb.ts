@@ -12,6 +12,8 @@ import type { FoundLaptop, LapClickerNativePlugin } from './native.ts'
 declare global {
   interface Window {
     __lapclickerFakeLaptops?: FoundLaptop[]
+    /** Every change of gamer mode's full screen, for the tests. */
+    __lapclickerGameScreen?: boolean[]
   }
 }
 
@@ -32,6 +34,11 @@ export class LapClickerNativeWeb extends WebPlugin implements Omit<LapClickerNat
   stopDiscovery(): Promise<void> {
     if (this.timer !== null) window.clearInterval(this.timer)
     this.timer = null
+    return Promise.resolve()
+  }
+
+  gameScreen({ on }: { on: boolean }): Promise<void> {
+    window.__lapclickerGameScreen = [...(window.__lapclickerGameScreen ?? []), on]
     return Promise.resolve()
   }
 
