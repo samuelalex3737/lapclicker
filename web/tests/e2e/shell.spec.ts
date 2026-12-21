@@ -12,6 +12,10 @@ for (const tab of TABS) {
     await page.waitForTimeout(500)
     await expectNoHorizontalScroll(page)
     await expectTapTargets(page)
+    // Contrast is measured on what people see: once the tab has loaded and its fades have ended.
+    await expect(page.locator('main .animate-pulse')).toHaveCount(0, { timeout: 15_000 })
+    const fading = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity).length)
+    await expect.poll(fading).toBe(0)
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
