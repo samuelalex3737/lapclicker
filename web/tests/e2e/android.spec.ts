@@ -348,7 +348,7 @@ test('gamer mode is Premium: the price from Google Play, then one tap to buy', a
   await bluetooth(page, { hosts: [PC] })
   await page.getByRole('button', { name: /SAMS-LAPTOP/ }).click()
   await tab(page, 'Games')
-  await expect(page.getByText('Part of LapClicker Premium')).toBeVisible()
+  await expect(page.getByText('No limit with Premium')).toBeVisible()
   await expect(page.getByText('AED 5.00', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start gamer mode' })).toHaveCount(0)
   await expectTapTargets(page)
@@ -576,6 +576,61 @@ test('Valorant, or no Premium yet, opens the gamer mode page instead', async ({ 
   await expect(page.getByRole('radio', { name: 'Games' })).toBeChecked()
   await expect(page.getByText(/For games with anti-cheat, like Valorant, use Bluetooth mode/)).toBeVisible()
   await expect(page.getByText('Play Valorant?')).toHaveCount(0) // already there
+})
+
+test('watch an ad, play 30 minutes: only a watched ad counts, and time running out lets go of the keys', async ({ page }) => {
+  const agent = await wifiRemote(page, false)
+  await tab(page, 'Trackpad')
+  await page.getByRole('radio', { name: 'Games' }).click()
+  const watch = page.getByRole('button', { name: 'Watch an ad, play 30 minutes' })
+  const start = page.getByRole('button', { name: 'Start gamer mode' })
+  for (const [result, says] of [['none', "There's no ad to show right now"], ['skipped', 'The ad was closed early']] as const) {
+    await page.evaluate((r) => (window.__lapclickerReward = r), result)
+    await watch.click()
+    await expect(page.getByRole('alert')).toContainText(says)
+    await expect(start).toHaveCount(0)
+  }
+  await page.evaluate(() => (window.__lapclickerReward = 'earned'))
+  await watch.click()
+  await expect(page.getByText('30 min left. The clock only runs while you play.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Watch an ad for 30 more minutes' })).toBeVisible()
+  await page.waitForTimeout(600)
+  expect(await offCentre(page)).toEqual([])
+  await page.screenshot({ path: test.info().outputPath('ad-time-left.png') })
+
+  // Kept after a restart. With 4 seconds left, the stick is held as the time runs out.
+  await page.evaluate(() => {
+    localStorage.setItem('lapclicker.playTime', '4000')
+  })
+  await page.reload()
+  await expect(page.getByRole('status').first()).toContainText('Connected to ', { timeout: 15_000 })
+  await tab(page, 'Trackpad')
+  await page.getByRole('radio', { name: 'Games' }).click()
+  await start.click()
+  const dialog = page.getByRole('dialog', { name: 'Gamer mode' })
+  // Upright, nobody can play yet: the clock waits.
+  await page.waitForTimeout(2500)
+  await expect(dialog.getByText('4 s left')).toBeVisible()
+  await page.setViewportSize({ width: 844, height: 390 })
+  const letGo = await drag(page, 'gamer-stick', 0, -80)
+  await expect.poll(() => agent.of('key.down').length).toBeGreaterThan(0)
+  await expect(dialog.getByRole('heading', { name: 'Your time is up' })).toBeVisible({ timeout: 8000 })
+  await expect.poll(() => agent.of('key.up').length).toBeGreaterThan(0)
+  await letGo()
+  await expect(page.getByTestId('gamer-stick')).toHaveCount(0)
+  for (const [width, height, name] of [[844, 390, 'sideways'], [640, 320, 'small'], [390, 780, 'upright']] as const) {
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(400)
+    expect(await offCentre(page), name).toEqual([])
+    await expectTapTargets(page)
+    await expect(dialog.getByRole('button', { name: 'See Premium' })).toBeInViewport({ ratio: 1 })
+    await page.screenshot({ path: test.info().outputPath(`time-up-${name}.png`) })
+  }
+  await page.setViewportSize({ width: 844, height: 390 })
+  await dialog.getByRole('button', { name: 'Watch an ad for 30 more minutes' }).click()
+  await expect(page.getByTestId('gamer-stick')).toBeVisible()
+  await expect(dialog.getByText('30 min left')).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath('playing.png') })
 })
 
 test('gamer mode is in sight: Games on the Trackpad tab, and first in More', async ({ page }) => {

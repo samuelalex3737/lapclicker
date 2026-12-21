@@ -10,7 +10,7 @@
  */
 import { Capacitor } from '@capacitor/core'
 import { create } from 'zustand'
-import { adUnits, mayShowFullScreen, OPENING_WAIT_MS, type BannerPlace, type FullScreenReason } from './rules.ts'
+import { adUnits, mayShowFullScreen, OPENING_WAIT_MS, REWARD_WAIT_MS, type BannerPlace, type FullScreenReason } from './rules.ts'
 
 export interface AdsBackend {
   /** Ask for consent where needed; resolves true when ads may be requested. */
@@ -21,6 +21,9 @@ export interface AdsBackend {
   /** The start-up ad (Google's app open format): loaded first, so it only shows if it's in time. */
   loadOpening(): Promise<void>
   showOpening(): Promise<void>
+  /** The video ad someone asks for. True once it's closed after being watched, false if closed early. */
+  loadReward(): Promise<void>
+  showReward(): Promise<boolean>
   /** Called with the banner's height in dp whenever it changes. */
   onBannerHeight(listener: (height: number) => void): void
   /** Whether Settings must offer "Ad privacy choices" (Google requires it where consent applies). */
@@ -32,6 +35,7 @@ const units = /* @__PURE__ */ adUnits({
   banner: import.meta.env.VITE_ADMOB_BANNER_ID,
   interstitial: import.meta.env.VITE_ADMOB_INTERSTITIAL_ID,
   appOpen: import.meta.env.VITE_ADMOB_APP_OPEN_ID,
+  rewarded: import.meta.env.VITE_ADMOB_REWARDED_ID,
 })
 
 function admobBackend(): AdsBackend {
@@ -88,6 +92,29 @@ function admobBackend(): AdsBackend {
       const { AdMob } = await load()
       await AdMob.showAppOpen()
     },
+    async loadReward() {
+      const { AdMob } = await load()
+      await AdMob.prepareRewardVideoAd({ adId: units.rewarded, isTesting: units.testing, immersiveMode: true })
+    },
+    async showReward() {
+      const { AdMob, RewardAdPluginEvents } = await load()
+      // The reward comes while the ad still covers the screen: play goes on once it's closed.
+      let closed: () => void = () => undefined
+      const gone = new Promise<void>((resolve) => (closed = resolve))
+      const listener = await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
+        closed()
+      })
+      try {
+        await AdMob.showRewardVideoAd()
+        await gone
+        return true
+      } catch (e) {
+        if ((e as { code?: string }).code === 'REWARDED_AD_CANCELLED') return false
+        throw e
+      } finally {
+        void listener.remove()
+      }
+    },
     onBannerHeight(listener) {
       heightListeners.push(listener)
     },
@@ -101,15 +128,20 @@ function admobBackend(): AdsBackend {
 
 /** Every call the app makes, for tests of the Android build in a browser. */
 export interface AdCall {
-  kind: 'banner' | 'hide' | 'interstitial' | 'opening'
+  kind: 'banner' | 'hide' | 'interstitial' | 'opening' | 'reward'
   place?: BannerPlace
 }
 
 declare global {
   interface Window {
     __lapclickerAds?: AdCall[]
+    /** What the next asked-for ad does in a browser test: watched unless set. */
+    __lapclickerReward?: RewardResult
   }
 }
+
+/** `none`: no ad could be shown. */
+export type RewardResult = 'earned' | 'skipped' | 'none'
 
 type RecordingBackend = AdsBackend & { record(call: AdCall): void }
 
@@ -131,6 +163,8 @@ function recordingBackend(): RecordingBackend {
     showInterstitial: () => Promise.resolve(),
     loadOpening: () => Promise.resolve(),
     showOpening: () => Promise.resolve(),
+    loadReward: () => (window.__lapclickerReward === 'none' ? Promise.reject(new Error('no fill')) : Promise.resolve()),
+    showReward: () => Promise.resolve(window.__lapclickerReward !== 'skipped'),
     onBannerHeight: (listener) => heightListeners.push(listener),
     privacyOptionsRequired: () => false,
     showPrivacyOptions: () => Promise.resolve(),
@@ -298,6 +332,31 @@ export class Ads {
       await this.backend.showInterstitial()
     } catch {
       // No ad available (offline, none to fill): carry on without one.
+    }
+  }
+
+  /** A video ad, only ever after someone tapped a button that says what it gives. Never throws. */
+  async reward(waitMs = REWARD_WAIT_MS): Promise<RewardResult> {
+    const { backend } = this
+    if (backend === null) return 'none'
+    let timer: ReturnType<typeof setTimeout> | undefined
+    try {
+      const tooLate = new Promise<false>((resolve) => {
+        timer = setTimeout(() => {
+          resolve(false)
+        }, waitMs)
+      })
+      const load = this.start().then(async (ok) => {
+        if (ok) await backend.loadReward()
+        return ok
+      })
+      if (!(await Promise.race([load, tooLate]))) return 'none'
+      this.record({ kind: 'reward' })
+      return (await backend.showReward()) ? 'earned' : 'skipped'
+    } catch {
+      return 'none' // Offline, or none to show.
+    } finally {
+      clearTimeout(timer)
     }
   }
 

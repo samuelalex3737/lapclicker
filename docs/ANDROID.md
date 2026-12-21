@@ -109,11 +109,14 @@ build drops everything Android-only: no AdMob, no Capacitor, no ads. The check
 - **Consent**: Google's consent form (UMP) appears first where the law requires it (EEA, UK).
   No ad is requested until Google says ads may be shown. Settings shows "Ad privacy choices"
   where Google requires a way to change that choice.
-- **Test ads** are used unless all three real ad unit ids are passed to the build. Real ids are never
+- **Video ads someone asks for** (Google's rewarded format): "Watch an ad, play 30 minutes" on the Games
+  page and when the time is up. The button says what it asks and gives, as Google requires, and nothing
+  else in the app depends on it.
+- **Test ads** are used unless all four real ad unit ids are passed to the build. Real ids are never
   committed:
 
 ```bash
-VITE_ADMOB_BANNER_ID=ca-app-pub-XXXX/YYYY VITE_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXXX/ZZZZ VITE_ADMOB_APP_OPEN_ID=ca-app-pub-XXXX/WWWW npm run build:android
+VITE_ADMOB_BANNER_ID=ca-app-pub-XXXX/YYYY VITE_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXXX/ZZZZ VITE_ADMOB_APP_OPEN_ID=ca-app-pub-XXXX/WWWW VITE_ADMOB_REWARDED_ID=ca-app-pub-XXXX/VVVV npm run build:android
 npx cap sync android
 cd android && ./gradlew bundleRelease -PadmobAppId=ca-app-pub-XXXX~AAAA
 ```
@@ -121,7 +124,11 @@ cd android && ./gradlew bundleRelease -PadmobAppId=ca-app-pub-XXXX~AAAA
 ## Premium: gamer mode
 
 Premium is a monthly subscription sold through Google Play Billing (Play Billing Library 9.2.1,
-`LapClickerBillingPlugin.java`). It unlocks gamer mode; ads stay as they are.
+`LapClickerBillingPlugin.java`). It unlocks gamer mode without a time limit; ads stay as they are.
+
+- **Without Premium**, a watched video ad gives 30 minutes (`src/store/playTime.ts`). They are used up only
+  while the controls are on screen and connected, are kept on the phone, and at most 2 hours can be saved
+  up. Like Premium, this is checked on the phone only.
 
 - **Gamer mode:** a movement stick (W A S D or arrows, eight directions), a look pad that moves the
   mouse, Shoot and Scope (mouse buttons, and they also aim when the finger slides; Scope stays on

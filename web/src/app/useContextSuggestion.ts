@@ -3,7 +3,7 @@ import { gameInFront } from '../features/gamer/games.ts'
 import { suggestMode } from '../lib/adaptive.ts'
 import { CALL_LAYOUTS, matchLayout } from '../lib/layouts.ts'
 import { playGame } from '../store/gamer.ts'
-import { usePremium } from '../store/premium.ts'
+import { useMayPlay } from '../store/playTime.ts'
 import { useConnection, useLaptopContext, useLayouts } from '../store/remote.ts'
 import { useUi } from '../store/ui.ts'
 
@@ -25,7 +25,7 @@ export function useContextSuggestion(): { suggestion: Suggestion | null; accept:
   const { tab, surface, mode, dismissedBanner, autoSwitch, keysMode, setMode, setTab, setKeysMode, setLayoutPick, dismissBanner, showGames } =
     useUi()
   const owner = useConnection((s) => s.session?.role === 'owner')
-  const premium = usePremium((s) => s.premium)
+  const mayPlay = useMayPlay()
   const suggestion = suggestMode(context)
   const effective = mode === 'auto' ? 'music' : mode
   const alreadyThere = suggestion !== null && suggestion.mode === effective && tab === 'now'
@@ -53,7 +53,7 @@ export function useContextSuggestion(): { suggestion: Suggestion | null; accept:
       suggestion: !there && dismissedBanner !== key ? { key, text: `Play ${game.name}?`, action: 'Play' } : null,
       accept: () => {
         // A game that ignores Wi-Fi input opens the page that says to use Bluetooth.
-        if (premium && !game.needsBluetooth) playGame('wifi', game.layout)
+        if (mayPlay && !game.needsBluetooth) playGame('wifi', game.layout)
         else showGames()
       },
       dismiss: () => {
