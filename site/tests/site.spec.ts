@@ -99,12 +99,28 @@ test('light and dark: follows the device, switches with the sun and moon, and re
   await expect(html).toHaveAttribute('data-theme', 'light')
 })
 
+test('what to install: each choice opens its own steps', async ({ page }) => {
+  await page.goto('/')
+  const choices = page.locator('#choose')
+  await expect(choices.getByRole('heading', { level: 3 })).toHaveText(['Only the Android app', 'The Android app and the laptop program', 'Only the laptop program'])
+  await expect(choices.getByText("See your laptop's screen")).toBeVisible()
+  for (const [title, way, step] of [
+    ['Only the laptop program', 'Browser', 'Install it on the laptop'],
+    ['The Android app and the laptop program', 'Wi-Fi', 'Install both'],
+    ['Only the Android app', 'Bluetooth', 'Open the app'],
+  ] as const) {
+    await choices.getByRole('link', { name: `Show the steps: ${title}` }).click()
+    await expect(page.getByRole('radio', { name: way })).toBeChecked()
+    await expect(page.getByRole('radio', { name: way })).toBeInViewport()
+    await expect(page.getByRole('heading', { name: step })).toBeInViewport()
+  }
+})
+
 test('the steps change with Bluetooth and Wi-Fi', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Make your phone visible' })).toBeVisible()
   await page.getByRole('radio', { name: 'Wi-Fi' }).click()
   await expect(page.getByRole('heading', { name: 'Type the code' })).toBeVisible()
-  await expect(page.getByText("See your laptop's screen")).toBeVisible()
 })
 
 test('links go where they say, and unfinished stores are not links', async ({ page }) => {

@@ -1,15 +1,17 @@
 import { MotionConfig } from 'motion/react'
-import { StrictMode } from 'react'
+import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Choose } from './Choose.tsx'
 import { Demo } from './Demo.tsx'
 import { Footer } from './Footer.tsx'
 import { Nav } from './Nav.tsx'
 import { Questions } from './Questions.tsx'
-import { Start } from './Start.tsx'
+import { Start, type WayId } from './Start.tsx'
 import { StoreButtons } from './StoreButtons.tsx'
 import './styles.css'
 
 function Home() {
+  const [way, setWay] = useState<WayId>('bluetooth')
   return (
     <MotionConfig reducedMotion="user">
       <Nav />
@@ -28,7 +30,8 @@ function Home() {
           </div>
           <Demo />
         </section>
-        <Start />
+        <Choose onPick={setWay} />
+        <Start picked={way} onPick={setWay} />
         <Questions />
       </main>
       <Footer />

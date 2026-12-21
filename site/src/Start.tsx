@@ -1,14 +1,15 @@
-/** The instructions: pick Bluetooth or Wi-Fi, see what you get and the three steps. */
-import { Bluetooth, Check, Wifi, type LucideIcon } from 'lucide-react'
+/** The instructions: pick how to connect, see the three steps. */
+import { Bluetooth, Globe, Wifi, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+
+export type WayId = 'bluetooth' | 'wifi' | 'browser'
 
 interface Way {
-  id: string
+  id: WayId
   Icon: LucideIcon
   name: string
   tag: string
-  gives: string[]
   steps: { title: string; text: ReactNode }[]
 }
 
@@ -17,13 +18,12 @@ function B({ children }: { children: ReactNode }) {
   return <strong className="font-semibold text-ink">{children}</strong>
 }
 
-const WAYS: [Way, Way] = [
+const WAYS: [Way, Way, Way] = [
   {
     id: 'bluetooth',
     Icon: Bluetooth,
     name: 'Bluetooth',
-    tag: 'Nothing to install on the laptop',
-    gives: ['Mouse and scrolling', 'Keyboard', 'Play, pause and volume'],
+    tag: 'With only the Android app',
     steps: [
       { title: 'Open the app', text: <>Install LapClicker on your Android phone and tap <B>Use Bluetooth</B>.</> },
       { title: 'Make your phone visible', text: <>Tap <B>Make this phone visible</B> and allow it.</> },
@@ -34,42 +34,51 @@ const WAYS: [Way, Way] = [
     id: 'wifi',
     Icon: Wifi,
     name: 'Wi-Fi',
-    tag: 'The full remote, with a free laptop program',
-    gives: ['Everything Bluetooth does', "See your laptop's screen", "See what's playing", 'Open apps and websites', 'Send photos and files'],
+    tag: 'With the Android app and the laptop program',
     steps: [
       { title: 'Install both', text: 'Get the app on your phone and LapClicker on your Windows laptop.' },
       { title: 'Use the same Wi-Fi', text: 'Your laptop shows up in the app by itself. Tap it.' },
       { title: 'Type the code', text: 'Enter the 6 digits shown on the laptop. You only do this once.' },
     ],
   },
+  {
+    id: 'browser',
+    Icon: Globe,
+    name: 'Browser',
+    tag: 'With only the laptop program, for iPhones too',
+    steps: [
+      { title: 'Install it on the laptop', text: 'Get LapClicker on your Windows laptop. It opens a page with a QR code.' },
+      { title: 'Use the same Wi-Fi', text: 'Connect your phone to the Wi-Fi your laptop is on.' },
+      { title: 'Scan the code', text: "Point your phone's camera at the QR code and open the link. The remote is ready." },
+    ],
+  },
 ]
 
-export function Start() {
-  const [picked, setPicked] = useState(0)
-  const way = WAYS[picked] ?? WAYS[0]
+export function Start({ picked, onPick }: { picked: WayId; onPick: (way: WayId) => void }) {
+  const way = WAYS.find((w) => w.id === picked) ?? WAYS[0]
   return (
     <section id="start" aria-labelledby="start-title" className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
       <h2 id="start-title" className="text-[clamp(2rem,5vw,3rem)] font-bold">
         Start in three steps
       </h2>
-      <p className="mt-3 max-w-[52ch] text-soft">Two ways to connect. Start with Bluetooth, and switch to Wi-Fi when you want more.</p>
+      <p className="mt-3 max-w-[52ch] text-soft">Pick how you want to connect. You can change it later.</p>
 
-      <div role="radiogroup" aria-label="How to connect" className="mt-8 grid max-w-md grid-cols-2 rounded-full border border-line bg-card p-1.5">
-        {WAYS.map((w, i) => (
+      <div role="radiogroup" aria-label="How to connect" className="mt-8 grid max-w-lg grid-cols-3 rounded-full border border-line bg-card p-1.5">
+        {WAYS.map((w) => (
           <button
             key={w.id}
             type="button"
             role="radio"
-            aria-checked={i === picked}
-            className={`relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-colors ${i === picked ? 'text-on-accent' : ''}`}
+            aria-checked={w.id === picked}
+            className={`relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-colors ${w.id === picked ? 'text-on-accent' : ''}`}
             onClick={() => {
-              setPicked(i)
+              onPick(w.id)
             }}
           >
-            {i === picked && (
+            {w.id === picked && (
               <motion.span layoutId="way" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
             )}
-            <w.Icon className="relative h-5 w-5" aria-hidden="true" />
+            <w.Icon className="relative h-5 w-5 max-[430px]:hidden" aria-hidden="true" />
             <span className="relative">{w.name}</span>
           </button>
         ))}
@@ -77,18 +86,8 @@ export function Start() {
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={way.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-          <div className="mt-8">
-            <p className="font-semibold">{way.tag}</p>
-            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2" aria-label={`What you can do over ${way.name}`}>
-              {way.gives.map((g) => (
-                <li key={g} className="flex items-center gap-2 text-soft">
-                  <Check className="h-4.5 w-4.5 shrink-0 text-accent" aria-hidden="true" />
-                  {g}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ol className="mt-8 grid gap-3 md:grid-cols-3 md:gap-4">
+          <p className="mt-8 font-semibold">{way.tag}</p>
+          <ol className="mt-4 grid gap-3 md:grid-cols-3 md:gap-4">
             {way.steps.map((step, i) => (
               <li key={step.title} className="flex gap-4 rounded-3xl border border-line bg-card p-5 md:flex-col md:p-6">
                 <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-wash font-bold text-accent">

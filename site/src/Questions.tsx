@@ -5,7 +5,7 @@ const QUESTIONS: { q: string; a: string }[] = [
   { q: 'Is it safe?', a: "Your phone talks straight to your laptop. There's no account, and nothing you type or watch is sent to us. A phone can only connect with a code from your laptop's own screen, or by pairing over Bluetooth." },
   { q: "My laptop doesn't show up. What now?", a: 'For Wi-Fi: check that LapClicker is open on the laptop and that both are on the same Wi-Fi. For Bluetooth: if your phone is already in the laptop’s Bluetooth list, remove it there and add it again.' },
   { q: 'Does it work with a Mac?', a: "The laptop program is for Windows 10 and 11. Bluetooth works like any wireless keyboard and mouse, so a Mac should be fine, but we've only tested it with Windows 11 so far." },
-  { q: 'Can I use an iPhone?', a: "There's no iPhone app. But with LapClicker on your Windows laptop, you can scan the code it shows and use the remote in your iPhone's browser." },
+  { q: 'Can I use an iPhone?', a: "There's no iPhone app, but the laptop program is enough: scan the code it shows and use the remote in your iPhone's browser." },
   { q: "Why can't my phone use Bluetooth mode?", a: 'It needs Android 9 or later, and a few phone makers leave out the part it relies on. The app tells you if that’s the case. Wi-Fi still works.' },
 ]
 
