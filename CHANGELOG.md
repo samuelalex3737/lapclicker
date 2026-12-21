@@ -4,6 +4,13 @@ All notable changes to LapClicker. Versions follow [Semantic Versioning](https:/
 
 ## [Unreleased]
 
+### New logo
+
+- **Ripple**, in night and blue: a pointer with two rings spreading from its tip, for the phone app,
+  the Android app, the website and the Windows program. `scripts/make_icons.py` draws every version.
+- The Android app has its own icon and launch image instead of the project template's, and follows
+  the phone's colours when themed icons are on.
+
 ### Premium: gamer mode
 
 - Swiping to look around in gamer mode no longer changes the app's tab. Gamer mode is drawn over the

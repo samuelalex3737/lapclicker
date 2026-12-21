@@ -29,7 +29,10 @@ Point = tuple[float, float]
 Colour = tuple[int, int, int]
 
 # The drawing, in a 100 x 100 box.
-NIGHT: tuple[Colour, Colour] = ((23, 26, 43), (10, 11, 20))  # tile, top left to bottom right
+NIGHT: tuple[Colour, Colour] = (
+    (23, 26, 43),
+    (10, 11, 20),
+)  # tile, top left to bottom right
 BLUE: tuple[Colour, Colour] = ((90, 209, 255), (59, 107, 255))  # mark, same direction
 BACKGROUND: Colour = (7, 7, 11)  # the app's own background, #07070b
 CORNER = 22.5
@@ -73,15 +76,17 @@ def gradient(colours: tuple[Colour, Colour], start: Point, end: Point) -> Image.
     """A WORK-sized diagonal gradient; ``start`` and ``end`` are in the 100 x 100 box."""
     small = 256
     img = Image.new("RGB", (small, small))
-    px = img.load()
-    assert px is not None
     dx, dy = end[0] - start[0], end[1] - start[1]
     length = dx * dx + dy * dy
     for y in range(small):
         for x in range(small):
-            at = ((x + 0.5) * 100 / small - start[0], (y + 0.5) * 100 / small - start[1])
+            at = (
+                (x + 0.5) * 100 / small - start[0],
+                (y + 0.5) * 100 / small - start[1],
+            )
             t = min(1.0, max(0.0, (at[0] * dx + at[1] * dy) / length))
-            px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip(*colours, strict=True))
+            r, g, b = (round(a + (b - a) * t) for a, b in zip(*colours, strict=True))
+            img.putpixel((x, y), (r, g, b))
     return img.resize((WORK, WORK), Image.Resampling.BICUBIC)
 
 
@@ -91,8 +96,7 @@ def arrow_mask(line: float) -> Image.Image:
     draw = ImageDraw.Draw(mask)
     k = WORK / 100
     points = [
-        ((ARROW_AT[0] + x * ARROW_SCALE) * k, (ARROW_AT[1] + y * ARROW_SCALE) * k)
-        for x, y in ARROW
+        ((ARROW_AT[0] + x * ARROW_SCALE) * k, (ARROW_AT[1] + y * ARROW_SCALE) * k) for x, y in ARROW
     ]
     draw.polygon(points, fill=255)
     r = line * ARROW_SCALE * k / 2
@@ -115,7 +119,9 @@ def pointer() -> Image.Image:
         r = (radius + line / 2) * k
         x, y = RING[0] * k, RING[1] * k
         draw.ellipse(
-            (x - r, y - r, x + r, y + r), outline=round(255 * opacity), width=round(line * k)
+            (x - r, y - r, x + r, y + r),
+            outline=round(255 * opacity),
+            width=round(line * k),
         )
     rings = ImageChops.subtract(rings, arrow_mask(ARROW_GAP))
     image = gradient(BLUE, *INK).convert("RGBA")
@@ -134,7 +140,10 @@ def tile(shape: str) -> Image.Image:
     box = (0, 0, WORK - 1, WORK - 1)
     rim = Image.new("RGBA", (WORK, WORK), (255, 255, 255, 0))
     ImageDraw.Draw(rim).rounded_rectangle(
-        box, radius=radius, outline=(255, 255, 255, round(255 * RIM)), width=round(1.5 * k)
+        box,
+        radius=radius,
+        outline=(255, 255, 255, round(255 * RIM)),
+        width=round(1.5 * k),
     )
     image.alpha_composite(rim)
     mask = Image.new("L", (WORK, WORK), 0)
@@ -213,6 +222,11 @@ def favicon() -> str:
     units = 'gradientUnits="userSpaceOnUse"'
     ink = f'{units} x1="{num(x1)}" y1="{num(y1)}" x2="{num(x2)}" y2="{num(y2)}"'
     path = arrow_path()
+    joined = 'stroke-linejoin="round"'
+    gap = f'stroke="#000" stroke-width="{num(ARROW_GAP * ARROW_SCALE)}" {joined}'
+    solid = f'stroke="url(#b)" stroke-width="{num(ARROW_ROUND * ARROW_SCALE)}" {joined}'
+    edge = f'fill="none" stroke="#fff" stroke-opacity="{num(RIM)}" stroke-width="1.5"'
+    inner = f'x=".75" y=".75" width="98.5" height="98.5" rx="{num(CORNER - 0.75)}"'
     rings = "\n".join(
         f'    <circle cx="{num(RING[0])}" cy="{num(RING[1])}" r="{num(radius)}"'
         f' stroke-width="{num(line)}" opacity="{num(opacity)}"/>'
@@ -224,15 +238,15 @@ def favicon() -> str:
     <linearGradient id="b" {ink}>{stops(BLUE)}</linearGradient>
     <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
       <rect width="100" height="100" fill="#fff"/>
-      <path d="{path}" stroke="#000" stroke-width="{num(ARROW_GAP * ARROW_SCALE)}" stroke-linejoin="round"/>
+      <path d="{path}" {gap}/>
     </mask>
   </defs>
   <rect width="100" height="100" rx="{num(CORNER)}" fill="url(#n)"/>
-  <rect x=".75" y=".75" width="98.5" height="98.5" rx="{num(CORNER - 0.75)}" fill="none" stroke="#fff" stroke-opacity="{num(RIM)}" stroke-width="1.5"/>
+  <rect {inner} {edge}/>
   <g mask="url(#m)" fill="none" stroke="url(#b)">
 {rings}
   </g>
-  <path d="{path}" fill="url(#b)" stroke="url(#b)" stroke-width="{num(ARROW_ROUND * ARROW_SCALE)}" stroke-linejoin="round"/>
+  <path d="{path}" fill="url(#b)" {solid}/>
 </svg>
 """
 
