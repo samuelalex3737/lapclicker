@@ -3,7 +3,7 @@
  *
  * Google forbids ads placed where people tap by accident, so ads stay off every screen used
  * to control the laptop. Banners go only on calm screens; full-screen ads only at natural
- * breaks, with a cap.
+ * breaks, with a cap. A video ad that gives play time shows only when someone asks for it.
  */
 import type { MoreScreen, TabId } from '../store/ui.ts'
 
@@ -35,6 +35,8 @@ export type FullScreenReason = 'opening' | 'paired'
 export const OPENING_GAP_MS = 4 * 60 * 60 * 1000
 /** After pairing, one ad - but never two in a row if someone pairs twice quickly. */
 export const AFTER_PAIRING_GAP_MS = 60 * 1000
+/** How long someone who asked for a video ad waits for it to load. */
+export const REWARD_WAIT_MS = 20_000
 /** How long the loading screen may wait for its ad. Later than this, the start goes without one. */
 export const OPENING_WAIT_MS = 3000
 
@@ -49,6 +51,7 @@ export interface AdUnits {
   banner: string
   interstitial: string
   appOpen: string
+  rewarded: string
 }
 
 /** Google's published test ad units: used whenever no real ids were given to the build. */
@@ -56,12 +59,13 @@ export const TEST_AD_UNITS: AdUnits = {
   banner: 'ca-app-pub-3940256099942544/9214589741',
   interstitial: 'ca-app-pub-3940256099942544/1033173712',
   appOpen: 'ca-app-pub-3940256099942544/9257395921',
+  rewarded: 'ca-app-pub-3940256099942544/5224354917',
 }
 
-/** The real units when all three were given, else Google's test ones: never a mix. */
+/** The real units when all four were given, else Google's test ones: never a mix. */
 export function adUnits(env: { [K in keyof AdUnits]?: string | undefined }): AdUnits & { testing: boolean } {
-  const { banner = '', interstitial = '', appOpen = '' } = env
-  return banner !== '' && interstitial !== '' && appOpen !== ''
-    ? { banner, interstitial, appOpen, testing: false }
+  const { banner = '', interstitial = '', appOpen = '', rewarded = '' } = env
+  return banner !== '' && interstitial !== '' && appOpen !== '' && rewarded !== ''
+    ? { banner, interstitial, appOpen, rewarded, testing: false }
     : { ...TEST_AD_UNITS, testing: true }
 }

@@ -142,17 +142,18 @@ describe('where ads may appear', () => {
     expect(mayShowFullScreen('opening', 10_000, 5_000)).toBe(true)
   })
 
-  it("uses Google's test ads unless all three real ids are given", () => {
+  it("uses Google's test ads unless all four real ids are given", () => {
     expect(adUnits({})).toEqual({ ...TEST_AD_UNITS, testing: true })
     expect(adUnits({ banner: 'ca-app-pub-1/2' })).toEqual({ ...TEST_AD_UNITS, testing: true })
-    const real = { banner: 'ca-app-pub-1/2', interstitial: 'ca-app-pub-1/3', appOpen: 'ca-app-pub-1/4' }
+    const real = { banner: 'ca-app-pub-1/2', interstitial: 'ca-app-pub-1/3', appOpen: 'ca-app-pub-1/4', rewarded: 'ca-app-pub-1/5' }
     expect(adUnits({ ...real, appOpen: '' })).toEqual({ ...TEST_AD_UNITS, testing: true })
+    expect(adUnits({ ...real, rewarded: '' })).toEqual({ ...TEST_AD_UNITS, testing: true })
     expect(adUnits(real)).toEqual({ ...real, testing: false })
   })
 })
 
 describe('ads in use', () => {
-  function fake(start: () => Promise<boolean> = () => Promise.resolve(true), load: () => Promise<void> = () => Promise.resolve()) {
+  function fake(start: () => Promise<boolean> = () => Promise.resolve(true), load: () => Promise<void> = () => Promise.resolve(), showReward: () => Promise<boolean> = () => Promise.resolve(true)) {
     const calls: string[] = []
     const note = (name: string) => () => {
       calls.push(name)
@@ -165,6 +166,11 @@ describe('ads in use', () => {
       showInterstitial: note('interstitial'),
       loadOpening: load,
       showOpening: note('opening'),
+      loadReward: load,
+      showReward: () => {
+        calls.push('reward')
+        return showReward()
+      },
       onBannerHeight: () => undefined,
       privacyOptionsRequired: () => false,
       showPrivacyOptions: () => Promise.resolve(),
@@ -206,5 +212,22 @@ describe('ads in use', () => {
     await late.ads.opening(10)
     await new Promise((resolve) => setTimeout(resolve, 80))
     expect(late.calls).toEqual([])
+  })
+
+  it('an asked-for ad says whether it was watched, closed early or never came', async () => {
+    const now = () => Promise.resolve()
+    const yes = () => Promise.resolve(true)
+    expect(await fake().ads.reward()).toBe('earned')
+    expect(await fake(yes, now, () => Promise.resolve(false)).ads.reward()).toBe('skipped')
+    expect(await fake(yes, now, () => Promise.reject(new Error('no activity'))).ads.reward()).toBe('none')
+    expect(await fake(yes, () => Promise.reject(new Error('no fill'))).ads.reward()).toBe('none')
+    // No consent: no ad is even asked for.
+    const refused = fake(() => Promise.resolve(false))
+    expect(await refused.ads.reward()).toBe('none')
+    // Too slow: the person gets an answer, and no ad jumps up later.
+    const slow = fake(yes, () => new Promise((resolve) => setTimeout(resolve, 60)))
+    expect(await slow.ads.reward(10)).toBe('none')
+    await new Promise((resolve) => setTimeout(resolve, 80))
+    expect([...refused.calls, ...slow.calls]).toEqual([])
   })
 })

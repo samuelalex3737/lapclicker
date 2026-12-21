@@ -1,15 +1,30 @@
-/** Where gamer mode starts: the button to play with Premium, or what Premium is and how to get it. */
+/** Where gamer mode starts: play with Premium or with time from a video ad, and how to get either. */
 import { Bluetooth, Crown, Gamepad2, Loader2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { periodWords } from '../../lib/billing.ts'
 import { playGame, type GameLink } from '../../store/gamer.ts'
+import { timeWords, usePlayTime } from '../../store/playTime.ts'
 import { buyPremium, restorePremium, startPremium, usePremium } from '../../store/premium.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Card } from '../../ui/primitives.tsx'
 import { GamerArt } from './GamerArt.tsx'
+import { WatchAd } from './WatchAd.tsx'
 
 export function GamerStart({ mode }: { mode: GameLink }) {
   const premium = usePremium((s) => s.premium)
+  const leftMs = usePlayTime((s) => s.leftMs)
+  const start = (
+    <Button
+      variant="primary"
+      size="lg"
+      icon={<Gamepad2 className="h-5 w-5" aria-hidden="true" />}
+      onClick={() => {
+        playGame(mode)
+      }}
+    >
+      Start gamer mode
+    </Button>
+  )
 
   return (
     <div className="flex flex-col gap-3 short:gap-2">
@@ -28,21 +43,16 @@ export function GamerStart({ mode }: { mode: GameLink }) {
         <p className="text-sm text-[var(--color-text-secondary)] land:col-start-1">
           Ready for Valorant and Krunker, or set the buttons for any game: jump, crouch, shoot, scope and up to 8 more.
         </p>
-        {premium ? (
-          <Button
-            className="land:col-start-2 land:row-span-2 land:row-start-1"
-            variant="primary"
-            size="lg"
-            icon={<Gamepad2 className="h-5 w-5" aria-hidden="true" />}
-            onClick={() => {
-              playGame(mode)
-            }}
-          >
-            Start gamer mode
-          </Button>
-        ) : (
-          <PremiumOffer />
-        )}
+        <div className="flex flex-col gap-3 short:gap-2 land:col-start-2 land:row-span-2 land:row-start-1 land:gap-2">
+          {(premium || leftMs > 0) && start}
+          {!premium && (
+            <>
+              {leftMs > 0 && <p className="text-center text-sm text-[var(--color-text-secondary)]">{timeWords(leftMs)} left. The clock only runs while you play.</p>}
+              <WatchAd again={leftMs > 0} primary={leftMs === 0} />
+              <PremiumOffer />
+            </>
+          )}
+        </div>
       </Card>
       <Card className="flex items-start gap-3 short:p-3">
         <Bluetooth className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
@@ -65,10 +75,10 @@ function PremiumOffer() {
   const onSale = product?.available === true && product.price !== undefined
 
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--radius-control)] bg-[var(--color-surface-strong)] p-3 land:col-start-2 land:row-span-2 land:row-start-1 land:gap-2 land:p-2.5">
+    <div className="flex flex-col gap-3 rounded-[var(--radius-control)] bg-[var(--color-surface-strong)] p-3 land:gap-2 land:p-2.5">
       <div className="flex items-center gap-2">
         <Crown className="h-5 w-5 text-[var(--color-warn)]" aria-hidden="true" />
-        <p className="font-semibold">Part of LapClicker Premium</p>
+        <p className="font-semibold">No limit with Premium</p>
       </div>
       {product === null ? (
         <p className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
@@ -93,7 +103,7 @@ function PremiumOffer() {
         </p>
       )}
       <div className="flex gap-2">
-        <Button className="flex-1" variant="primary" disabled={!onSale || busy} onClick={() => void buyPremium()}>
+        <Button className="flex-1" disabled={!onSale || busy} onClick={() => void buyPremium()}>
           {trial !== null ? 'Try it free' : 'Get Premium'}
         </Button>
         <Button className="flex-1" disabled={busy} onClick={() => void restorePremium()}>

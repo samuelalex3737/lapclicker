@@ -14,6 +14,9 @@ All notable changes to LapClicker. Versions follow [Semantic Versioning](https:/
 
 ### Premium: gamer mode
 
+- **Watch an ad, play 30 minutes:** gamer mode without Premium, for a video ad someone chooses to
+  watch. The clock runs only while playing, up to 2 hours can be saved up, and an ad closed early
+  gives nothing. When the time runs out, every key and button held is let go.
 - Swiping to look around in gamer mode no longer changes the app's tab. Gamer mode is drawn over the
   whole app, turns the phone sideways by itself, goes full screen, and keeps Android's edge swipes.
 - Gamer mode is easy to find: a "Play Krunker?" offer when a game is in front on the laptop, Games on

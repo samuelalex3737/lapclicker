@@ -7,8 +7,8 @@ android {
         applicationId "io.github.samuelalex3737.lapclicker"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 10
-        versionName "1.5.3"
+        versionCode 11
+        versionName "1.5.4"
         // Google's test AdMob app id unless the release build passes -PadmobAppId=ca-app-pub-...~...
         manifestPlaceholders = [
             admobAppId: project.findProperty("admobAppId") ?: "ca-app-pub-3940256099942544~3347511713"

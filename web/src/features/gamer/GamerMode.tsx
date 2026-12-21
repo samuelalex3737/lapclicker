@@ -7,15 +7,20 @@
  * Over Wi-Fi it sends key.down / key.up and the mouse messages; in Bluetooth mode the same
  * messages become a real keyboard and mouse (HidTarget), which games with anti-cheat accept.
  */
-import { Crosshair, Gamepad2, RotateCw, Settings2, X } from 'lucide-react'
+import { Crosshair, Gamepad2, Hourglass, RotateCw, Settings2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { haptic } from '../../lib/haptics.ts'
 import { lapclickerNative } from '../../lib/native.ts'
 import type { HoldKeyName } from '../../lib/protocol.ts'
 import type { InputTarget } from '../../lib/ws.ts'
+import { timeWords, useMayPlay, usePlayClock, usePlayTime } from '../../store/playTime.ts'
+import { usePremium } from '../../store/premium.ts'
+import { useUi } from '../../store/ui.ts'
+import { Button } from '../../ui/Button.tsx'
 import { sheetOpened } from '../../ui/openSheets.ts'
 import { StatusPill } from '../../ui/primitives.tsx'
 import { GamerEditor } from './GamerEditor.tsx'
+import { WatchAd } from './WatchAd.tsx'
 import { bindingLabel, loadLayouts, saveLayouts, stickKeys, type Binding, type GameLayout, type SavedLayouts } from './layouts.ts'
 
 /** While a key is held, it is asked for again this often (the laptop lets go after 2 s without). */
@@ -113,6 +118,8 @@ export function GamerMode({ target, connected, onClose }: { target: InputTarget;
   const layout = saved.layouts.find((l) => l.id === saved.current) ?? saved.layouts[0]
   const input = useGameInput(target)
   const upright = useUpright()
+  const mayPlay = useMayPlay()
+  usePlayClock(mayPlay && connected && !upright && !editing)
 
   useEffect(() => {
     void lapclickerNative().gameScreen({ on: true })
@@ -164,6 +171,7 @@ export function GamerMode({ target, connected, onClose }: { target: InputTarget;
           ))}
         </select>
         {!connected && <StatusPill tone="warn">Reconnecting...</StatusPill>}
+        <TimeLeft />
         <button
           type="button"
           className="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--color-surface-strong)] px-4 text-sm font-medium"
@@ -176,7 +184,10 @@ export function GamerMode({ target, connected, onClose }: { target: InputTarget;
         </button>
       </header>
 
-      {upright ? (
+      {!mayPlay ? (
+        // Taking the controls away lets go of every key and button they held.
+        <TimeUp onClose={onClose} />
+      ) : upright ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
           <RotateCw className="h-10 w-10 text-[var(--color-text-secondary)]" aria-hidden="true" />
           <p className="text-lg font-semibold">Turn your phone sideways to play</p>
@@ -194,6 +205,38 @@ export function GamerMode({ target, connected, onClose }: { target: InputTarget;
           setEditing(false)
         }}
       />
+    </div>
+  )
+}
+
+/** Without Premium: how much is left, louder in the last minutes. */
+function TimeLeft() {
+  const premium = usePremium((s) => s.premium)
+  const words = usePlayTime((s) => (s.leftMs > 0 ? timeWords(s.leftMs) : null))
+  const soon = usePlayTime((s) => s.leftMs <= 2 * 60_000)
+  if (premium || words === null) return null
+  return <StatusPill tone={soon ? 'warn' : 'off'}>{words} left</StatusPill>
+}
+
+function TimeUp({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="flex min-h-0 flex-1 touch-pan-y flex-col items-center overflow-y-auto px-6 py-3 text-center">
+      <div className="my-auto flex w-full max-w-sm flex-col gap-4 short:gap-3">
+        <div className="flex flex-col items-center gap-2">
+          <Hourglass className="h-9 w-9 text-[var(--color-text-secondary)] land:hidden" aria-hidden="true" />
+          <h2 className="text-lg font-semibold">Your time is up</h2>
+          <p className="text-sm text-[var(--color-text-secondary)]">Watch another ad to keep playing, or get Premium and play without a limit.</p>
+        </div>
+        <WatchAd again primary />
+        <Button
+          onClick={() => {
+            onClose()
+            useUi.getState().showGames()
+          }}
+        >
+          See Premium
+        </Button>
+      </div>
     </div>
   )
 }
