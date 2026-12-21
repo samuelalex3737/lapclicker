@@ -40,6 +40,7 @@ SPECIAL_KEYS: dict[str, str] = {
 }
 MODIFIER_KEYS: dict[Modifier, str] = {"ctrl": "ctrl", "alt": "alt", "shift": "shift", "meta": "cmd"}
 CHAR_KEYS = frozenset(k for k in KEY_NAMES if len(k) == 1)
+HOLD_MODIFIERS = frozenset({"shift", "ctrl", "alt"})
 
 ZOOM_MODIFIER: dict[OsName, Modifier] = {"windows": "ctrl", "linux": "ctrl", "macos": "meta"}
 
@@ -79,6 +80,20 @@ class Keyboard:
         finally:
             for mod in reversed(pressed):
                 self._backend.release(mod)
+
+    def _hold_key(self, key: str) -> object:
+        # Shift, Ctrl and Alt have the same names in the backends as in the protocol.
+        if key not in HOLD_MODIFIERS and key not in CHAR_KEYS and key not in SPECIAL_KEYS:
+            msg = f"key {key!r} is not allowlisted"
+            raise UnsupportedKeyError(msg)
+        return self._backend.resolve(key)
+
+    def hold(self, key: str) -> None:
+        """Press a key and keep it down (key.down), for games."""
+        self._backend.press(self._hold_key(key))
+
+    def let_go(self, key: str) -> None:
+        self._backend.release(self._hold_key(key))
 
     def zoom(self, direction: str) -> None:
         self.press("=" if direction == "in" else "-", [ZOOM_MODIFIER[self._os]])

@@ -185,6 +185,16 @@ configured cert and key, and refuses to start if either file is missing. See `do
   no ad code. Ads run in Google's own views, not in the page, and never on screens that control
   the laptop.
 
+## Gamer mode: keys held down (approved 2026-12-21)
+
+- `key.down` / `key.up` hold only keys from a fixed list: the `key.press` keys without media and
+  volume keys, plus Shift, Ctrl and Alt on their own. Never the Windows or Command key, so a game
+  button can't open the Start menu.
+- A key can't stay stuck: the agent lets go of a key not asked for again within 2 seconds, of every
+  key a phone holds when it disconnects or is revoked, and `key.up` works while remote control is
+  paused. At most 6 keys per phone.
+- Both are owner-only, never queued while offline, and count against the usual message rate limit.
+
 ## Windows setup file
 
 - **Firewall.** One inbound rule, for `LapClicker.exe` only and from the local network only, on every

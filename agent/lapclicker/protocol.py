@@ -126,6 +126,30 @@ KeyName = Annotated[
     WithJsonSchema({"type": "string", "enum": list(KEY_NAMES)}),
 ]
 
+# Keys a game may hold down (key.down / key.up): the ordinary keys, plus Shift, Ctrl and Alt on
+# their own. Not the Windows/Command key, nor media or volume keys.
+HOLD_KEY_NAMES: tuple[str, ...] = (
+    *(k for k in KEY_NAMES if not k.startswith(("media_", "volume_"))),
+    "shift",
+    "ctrl",
+    "alt",
+)
+_HOLD_KEY_SET = frozenset(HOLD_KEY_NAMES)
+
+
+def _check_hold_key(value: str) -> str:
+    if value not in _HOLD_KEY_SET:
+        msg = f"key {value!r} can't be held"
+        raise ValueError(msg)
+    return value
+
+
+HoldKeyName = Annotated[
+    str,
+    AfterValidator(_check_hold_key),
+    WithJsonSchema({"type": "string", "enum": list(HOLD_KEY_NAMES)}),
+]
+
 
 class Empty(WireModel):
     """Payload for messages that carry no data."""
@@ -434,6 +458,13 @@ class KeyPress(WireModel):
             msg = "modifiers must be unique"
             raise ValueError(msg)
         return self
+
+
+class KeyHold(WireModel):
+    """key.down and key.up: a key held for a game. The phone repeats key.down about twice a
+    second while it holds; a key not repeated for 2 seconds is let go."""
+
+    key: HoldKeyName
 
 
 class KeyText(WireModel):
@@ -777,6 +808,8 @@ CLIENT_MESSAGES: dict[str, ClientMessage] = {
     "input.absclick": ClientMessage(InputAbsClick, "owner", "ack"),
     "key.press": ClientMessage(KeyPress, "owner", "ack"),
     "key.text": ClientMessage(KeyText, "owner", "ack"),
+    "key.down": ClientMessage(KeyHold, "owner", "none"),
+    "key.up": ClientMessage(KeyHold, "owner", "none"),
     "media.toggle": ClientMessage(MediaTarget, "guest", "ack"),
     "media.play": ClientMessage(MediaTarget, "guest", "ack"),
     "media.pause": ClientMessage(MediaTarget, "guest", "ack"),
