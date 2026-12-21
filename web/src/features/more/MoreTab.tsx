@@ -1,7 +1,7 @@
-import { Bot, ChevronLeft, Clapperboard, LayoutGrid, Laptop, Power, Send, Settings, Smartphone, Timer } from 'lucide-react'
+import { Bot, ChevronLeft, Clapperboard, Gamepad2, LayoutGrid, Laptop, Power, Send, Settings, Smartphone, Timer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { FeatureName } from '../../lib/protocol.ts'
-import { useConnection } from '../../store/remote.ts'
+import { client, useConnection } from '../../store/remote.ts'
 import { useUi, type MoreScreen } from '../../store/ui.ts'
 import { IconButton } from '../../ui/Button.tsx'
 import { AiScreen } from '../ai/AiScreen.tsx'
@@ -14,6 +14,7 @@ import { ScenesScreen } from '../scenes/ScenesScreen.tsx'
 import { TimerScreen } from '../timer/TimerScreen.tsx'
 import { FeatureGate } from '../FeatureGate.tsx'
 import { SettingsScreen } from '../settings/SettingsScreen.tsx'
+import { GamerStart } from '../gamer/GamerStart.tsx'
 
 interface Entry {
   id: Exclude<MoreScreen, 'menu'>
@@ -32,6 +33,8 @@ const ENTRIES: Entry[] = [
   { id: 'laptops', title: 'Laptops', icon: <Laptop className="h-5 w-5" /> },
   { id: 'devices', title: 'Devices', icon: <Smartphone className="h-5 w-5" /> },
   { id: 'settings', title: 'Settings', icon: <Settings className="h-5 w-5" /> },
+  // Premium, sold in the Android app only.
+  ...(__ANDROID__ ? [{ id: 'gamer' as const, title: 'Gamer mode', icon: <Gamepad2 className="h-5 w-5" /> }] : []),
 ]
 
 function Screen({ entry }: { entry: Entry }) {
@@ -66,6 +69,8 @@ function Screen({ entry }: { entry: Entry }) {
       return <LayoutsScreen />
     case 'laptops':
       return <LaptopsScreen />
+    case 'gamer':
+      return __ANDROID__ ? <GamerStart target={client} mode="wifi" /> : null
   }
 }
 

@@ -4,6 +4,16 @@ All notable changes to LapClicker. Versions follow [Semantic Versioning](https:/
 
 ## [Unreleased]
 
+### Premium: gamer mode
+
+- **Gamer mode** in the Android app (More > Gamer mode, or the Games tab in Bluetooth mode): a
+  movement stick, a look pad that moves the mouse, Shoot, Scope, Jump, Crouch and up to 8 extra
+  buttons you name and bind. Presets for Valorant and Krunker with their default keys.
+- **Premium**, a monthly subscription through Google Play Billing, unlocks it. Ads stay.
+- **`key.down` / `key.up`** (approved protocol addition): keys held for games over Wi-Fi, let go
+  after 2 seconds without a repeat, on disconnect, and at most 6 at once.
+- **Bluetooth mode** holds up to six keys and Shift, Ctrl and Alt at the same time.
+
 ### New name: LapClicker
 
 This project was called LapRemote until now. Another product already has that name, in the Microsoft
@@ -34,7 +44,7 @@ Store and for iPhone.
   firewall rule for the local network only, and a clean uninstall. Not signed yet: Windows Smart
   App Control blocks it, see docs/WINDOWS_INSTALLER.md.
 - **Microsoft Store package** (`scripts/build_store_package.py`, docs/MICROSOFT_STORE.md), with start
-  at sign-in through Windows' own startup apps and the firewall ports declared. Not submitted yet.
+  at sign-in through Windows' own startup apps and the firewall ports declared. Submitted on 2026-12-21, in certification.
 - Opening LapClicker a second time shows the dashboard instead of failing silently.
 - **Reconnect without the token**: the laptop sends a one-time challenge on every connection,
   and the Android app (and the browser page in HTTPS mode) proves it holds the token without
