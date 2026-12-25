@@ -181,7 +181,7 @@ Settings then says "Test copy", and a release build refuses to start (`refusePre
    purchase history as collected by Google Play). Declare "Contains ads" and "In-app purchases".
 6. Privacy policy: required. It must say the remote control stays on the local network and that
    ads are served by Google AdMob, which uses the advertising ID.
-7. `app-ads.txt` on the developer website listed in Play Console, with the line AdMob gives you.
+7. `app-ads.txt` on the developer website listed in Play Console, with the line AdMob gives you: `site/public/app-ads.txt`.
 
 ## Not done yet
 
