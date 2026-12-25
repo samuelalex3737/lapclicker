@@ -102,5 +102,5 @@ The package can only declare ports and network types, not "local network only". 
 The package builds and Microsoft's `makeappx` accepts it; its manifest and the start at sign-in logic
 have tests. Version 1.1.0
 passed certification and is in the Store since 2026-12-23, by direct link only:
-https://apps.microsoft.com/detail/9N8JXTJ3N3G7. Version 1.1.1, with the new logo and pictures, is built
-and not submitted yet. **Neither has been installed or run as a Store app yet.**
+https://apps.microsoft.com/detail/9N8JXTJ3N3G7. Version 1.1.1, with the new logo and pictures, was
+submitted on 2026-12-25 and is in certification. **Neither has been installed or run as a Store app yet.**
