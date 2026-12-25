@@ -35,7 +35,8 @@ in the app, as Premium does, it shows your full address too.
 4. In the app, Ad units > Add ad unit, four times: **Banner**, **Interstitial**, **App open**,
    **Rewarded**.
 5. Copy the app id (it has a `~`) and the four ad unit ids (they have a `/`). They aren't secret, but
-   they are passed to the build and never committed.
+   they are passed to the build and never committed: keep them in `web/android/admob.properties`,
+   which git ignores.
 
 Never tap your own ads: Google closes accounts for it. Every build uses Google's test ads until the
 real ids are passed in.
@@ -72,7 +73,8 @@ and what changed. Then press "Apply for production"; the review usually takes se
 
 1. In AdMob, link the app to its Google Play page. Google then reviews it, usually in two or three days,
    and only after that do ads run in full.
-2. Put the line AdMob gives you in `app-ads.txt` on the website.
+2. Check in AdMob > Apps > app-ads.txt that it found the file. It is in `site/public/`, and the website
+   must have been published with it. Finding it can take a week.
 3. Take out "coming soon": the links in `site/src/links.ts`, the Microsoft Store text, and picture 7 (its
    words are in `web/store/pictures.spec.ts`; `npm run store-pictures` draws it again).
 
