@@ -4,6 +4,8 @@ Turn your phone into a fast, good-looking control panel for your laptop: univers
 a gesture trackpad, live screen preview, context-aware controls and natural-language commands. It
 runs entirely on your local Wi-Fi. No cloud, no accounts, 100% free and open source.
 
+![Your laptop, from the sofa: a phone as the trackpad of a laptop playing a film](docs/images/from-the-sofa.png)
+
 - **Now Playing** for whatever is playing (Spotify, YouTube, Netflix in a browser...): artwork,
   scrubbing, per-player controls, and Movie, Music and Slides layouts that switch on their own.
 - **Trackpad** with real gestures: tap, drag, two-finger scroll and right click, pinch zoom,
@@ -25,11 +27,16 @@ runs entirely on your local Wi-Fi. No cloud, no accounts, 100% free and open sou
 Works today on Windows 11 (tested). macOS and Linux code paths exist but are untested; see the
 [platform matrix](docs/PLATFORM_MATRIX.md).
 
-![Now Playing, Movie mode, Keys, Launch, Power and the trackpad on a phone](docs/images/phone-screens.png)
+| | |
+| --- | --- |
+| ![The laptop's screen, live on the phone](docs/images/live-screen.png) | ![Play, pause, skip and volume](docs/images/play-and-pause.png) |
+| ![Typing on the phone, in the light theme](docs/images/typing.png) | ![Launch buttons and scenes](docs/images/one-tap.png) |
+| ![Next slide, blank screen and a talk timer](docs/images/slides.png) | ![Gamer mode, in the Android app that is coming soon](docs/images/gamepad.png) |
 
 ![Movie controls and Power held sideways](docs/images/landscape.png)
 
-<sub>Screenshots from the automated test run (scripted laptop data). Every screen fits without
+<sub>Real screens of the app, from automated runs (scripted laptop data). Films, slides and the game are
+our own drawings. Gamer mode is in the Android app, which isn't out yet. Every screen fits without
 scrolling on small and large phones, tablets and phones held sideways.</sub>
 
 ## How it works
