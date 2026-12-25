@@ -29,11 +29,13 @@ function StoreButton({ href, Icon, small, big, main = false }: { href: string | 
   )
 }
 
+/** The strong colour goes to a store people can use now: Google Play once its link is there. */
 export function StoreButtons() {
+  const playIsOut = LINKS.googlePlay !== null
   return (
     <div className="grid w-full max-w-md gap-3">
-      <StoreButton href={LINKS.googlePlay} Icon={Smartphone} small="For your Android phone" big="Google Play" main />
-      <StoreButton href={LINKS.microsoftStore} Icon={Laptop} small="For your Windows laptop" big="Microsoft Store" />
+      <StoreButton href={LINKS.googlePlay} Icon={Smartphone} small="For your Android phone" big="Google Play" main={playIsOut} />
+      <StoreButton href={LINKS.microsoftStore} Icon={Laptop} small="For your Windows laptop" big="Microsoft Store" main={!playIsOut} />
     </div>
   )
 }
