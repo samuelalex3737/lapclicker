@@ -16,4 +16,4 @@ npm test         # every screen size, the demo, light and dark, links, accessibi
   a push doesn't update it. To update it, run `npm run build`, then in `site/dist` run
   `npx vercel link --project lapclicker` and `npx vercel deploy --prod`.
 - **Privacy policy:** when `docs/PRIVACY_POLICY.md` changes, update its date and publish the site again.
-- **For ads:** add the `app-ads.txt` that AdMob gives you to `public/`.
+- **For ads:** `public/app-ads.txt` holds the line AdMob gives; it counts once the site is published.
