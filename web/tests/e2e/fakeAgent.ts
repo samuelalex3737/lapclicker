@@ -78,9 +78,12 @@ export class FakeAgent {
 
   /** Monitors reported in preview.meta. */
   monitors = [{ index: 0, left: 0, top: 0, width: 1920, height: 1080, primary: true }]
+  /** The picture of the laptop's screen sent to the phone. */
+  frame: { jpeg: Buffer; width: number; height: number } = { jpeg: FRAME_JPEG, width: 480, height: 270 }
+  hostName = 'TEST-LAPTOP'
   private frameNo = 0
-  shortcuts: { id: string }[] = structuredClone(DEFAULT_SHORTCUTS)
-  scenes: { id: string }[] = structuredClone(DEFAULT_SCENES)
+  shortcuts: { id: string; [field: string]: unknown }[] = structuredClone(DEFAULT_SHORTCUTS)
+  scenes: { id: string; [field: string]: unknown }[] = structuredClone(DEFAULT_SCENES)
   timer: Record<string, unknown> = { active: false, endsAt: null, mode: null, then: null }
   layouts: { id: string }[] = structuredClone(DEFAULT_LAYOUTS)
   peers: Record<string, unknown>[] = []
@@ -120,7 +123,7 @@ export class FakeAgent {
     const header = Buffer.alloc(8)
     header.writeUInt32BE(this.frameNo, 0)
     header.writeUInt32BE(monitor, 4)
-    this.ws?.send(Buffer.concat([header, FRAME_JPEG]))
+    this.ws?.send(Buffer.concat([header, this.frame.jpeg]))
     return this.frameNo
   }
 
@@ -161,7 +164,7 @@ export class FakeAgent {
           deviceId: 'fake',
           token: msg.type === 'auth.pair' ? 'token-from-pairing' : null,
           role: 'owner',
-          hostName: 'TEST-LAPTOP',
+          hostName: this.hostName,
           os: 'windows',
           features: this.initial.ai === true ? { ...FEATURES, ai: FEATURE } : FEATURES,
           agentId: this.initial.agentId ?? 'a1b2c3d4e5f60718',
@@ -180,7 +183,7 @@ export class FakeAgent {
         this.push('pong', { t: msg.payload.t })
         return
       case 'preview.start':
-        this.push('preview.meta', { width: 480, height: 270, monitors: this.monitors })
+        this.push('preview.meta', { width: this.frame.width, height: this.frame.height, monitors: this.monitors })
         this.push('ack', { id: msg.id, ok: true, error: null })
         this.pushFrame(Number(msg.payload.monitor ?? 0))
         return

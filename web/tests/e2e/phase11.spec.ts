@@ -168,7 +168,7 @@ test('launcher: real icons, the app picker and open once', async ({ page }, test
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
   const agent = await start(page, {
     setup: (a) => {
-      a.shortcuts = [...a.shortcuts, { id: 'twitch', name: 'Twitch', kind: 'url', url: 'https://twitch.tv/', icon: null, image: icon } as never]
+      a.shortcuts = [...a.shortcuts, { id: 'twitch', name: 'Twitch', kind: 'url', url: 'https://twitch.tv/', icon: null, image: icon }]
     },
   })
   await tab(page, 'Launch')

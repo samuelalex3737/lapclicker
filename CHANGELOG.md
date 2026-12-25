@@ -12,6 +12,12 @@ All notable changes to LapClicker. Versions follow [Semantic Versioning](https:/
 - The Android app has its own icon and launch image instead of the project template's, and follows
   the phone's colours when themed icons are on.
 
+### Microsoft Store
+
+- LapClicker 1.1.0 is in the Microsoft Store, for people with the link.
+- Eight new Store pictures made from the app's real screens, drawn by `npm run store-pictures`.
+- Launch: the icon of "Open a website" stays beside its words on phones from 360px wide.
+
 ### Premium: gamer mode
 
 - **Watch an ad, play 30 minutes:** gamer mode without Premium, for a video ad someone chooses to

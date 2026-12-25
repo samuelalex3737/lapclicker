@@ -1,0 +1,10 @@
+Captions for the Microsoft Store pictures (at most 200 characters each).
+
+1-from-the-sofa    Your phone becomes the trackpad, keyboard and remote of your laptop.
+2-live-screen      Your laptop's screen, live on your phone. Tap a spot and it clicks there.
+3-play-and-pause   Play, pause, skip and change the volume from where you sit.
+4-typing           Type on your phone and the words show up on the laptop. Light and dark theme.
+5-one-tap          Open sites and apps with one tap, or run a scene that also sets the volume and the brightness.
+6-slides           Next, back, a blank screen and a timer for your talk.
+7-gamepad          A stick, a look pad and buttons for games, in the LapClicker app for Android. Coming soon.
+8-scan-to-start    Scan the code with your phone on the same Wi-Fi. No account needed.
