@@ -103,4 +103,6 @@ The package builds and Microsoft's `makeappx` accepts it; its manifest and the s
 have tests. Version 1.1.0
 passed certification and is in the Store since 2026-12-23, by direct link only:
 https://apps.microsoft.com/detail/9N8JXTJ3N3G7. Version 1.1.1, with the new logo and pictures, was
-submitted on 2026-12-25 and is live since the same day. **Neither has been installed or run as a Store app yet.**
+submitted on 2026-12-25 and is live since the same day. The owner installed
+it from the Store and controlled the laptop from a phone's browser on 2026-12-25: it worked. Not checked as a
+Store app yet: starting at sign-in, updating from 1.1.0, and the Android app connecting to it.
