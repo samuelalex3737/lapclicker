@@ -4,6 +4,14 @@ All notable changes to LapClicker. Versions follow [Semantic Versioning](https:/
 
 ## [Unreleased]
 
+### Pairing by QR code in the Android app
+
+- **Scan QR code** (1.6.0): point the app at the code on the laptop and it is paired, with nothing to type.
+  The 6-digit code still works. Only a LapClicker address on the local network is accepted, the camera is
+  on only while scanning, and nothing changed on the laptop.
+- If the laptop doesn't answer within 10 seconds, the app says so instead of waiting.
+- The laptop list can be scrolled to its top on small phones and sideways.
+
 ### New logo
 
 - **Ripple**, in night and blue: a pointer with two rings spreading from its tip, for the phone app,

@@ -1,3 +1,4 @@
+import { ScanQrCode } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import type { PairError } from '../../lib/ws.ts'
 import { Button } from '../../ui/Button.tsx'
@@ -18,6 +19,10 @@ interface Props {
   /** The Android app names the laptop it is pairing with. */
   title?: string
   hint?: string
+  /** Something other than a refused code went wrong (the Android app couldn't reach the laptop). */
+  problem?: string | null
+  /** Opens the QR scanner (the Android app). */
+  onScan?: () => void
   /** Shown as a Back button (the Android app's laptop list). */
   onCancel?: () => void
 }
@@ -28,9 +33,12 @@ export function PairScreen({
   onPair,
   title = 'Pair with your laptop',
   hint = 'Scan the QR code shown on your laptop, or type the 6-digit code.',
+  problem = null,
+  onScan,
   onCancel,
 }: Props) {
   const [code, setCode] = useState('')
+  const wrong = error !== null ? ERRORS[error] : problem
   const ready = /^\d{6}$/.test(code) && !busy
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
@@ -57,19 +65,24 @@ export function PairScreen({
           pattern="\d{6}"
           maxLength={6}
           aria-invalid={error !== null}
-          aria-describedby={error !== null ? 'pair-error' : undefined}
+          aria-describedby={wrong !== null ? 'pair-error' : undefined}
           className="min-h-16 rounded-[var(--radius-control)] bg-[var(--color-surface)] px-4 text-center text-3xl font-semibold tracking-[0.4em] tabular-nums ring-1 ring-inset ring-[var(--color-line)] outline-none placeholder:text-[var(--color-text-tertiary)] focus:ring-2 focus:ring-[var(--color-accent)]"
           placeholder="000000"
         />
       </label>
-      {error !== null && (
+      {wrong !== null && (
         <p id="pair-error" role="alert" className="text-base text-[var(--color-danger)]">
-          {ERRORS[error]}
+          {wrong}
         </p>
       )}
       <Button type="submit" variant="primary" size="lg" disabled={!ready}>
         {busy ? 'Pairing...' : 'Pair'}
       </Button>
+      {onScan !== undefined && (
+        <Button type="button" icon={<ScanQrCode className="h-5 w-5" aria-hidden="true" />} disabled={busy} onClick={onScan}>
+          Scan QR code instead
+        </Button>
+      )}
       {onCancel !== undefined && (
         <Button type="button" variant="ghost" onClick={onCancel}>
           Back

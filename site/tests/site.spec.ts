@@ -120,7 +120,7 @@ test('the steps change with Bluetooth and Wi-Fi', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Make your phone visible' })).toBeVisible()
   await page.getByRole('radio', { name: 'Wi-Fi' }).click()
-  await expect(page.getByRole('heading', { name: 'Type the code' })).toBeVisible()
+  await expect(page.getByText('Tap Scan QR code in the app')).toBeVisible()
 })
 
 test('links go where they say, and unfinished stores are not links', async ({ page }) => {

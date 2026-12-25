@@ -1,11 +1,12 @@
 /**
  * Android app: choose the laptop to control. Laptops announcing themselves on the Wi-Fi show
- * up by themselves; saved ones connect straight away; a new one pairs with the 6-digit code
- * from its tray or dashboard. An address can be typed in for networks that hide devices.
+ * up by themselves; saved ones connect straight away; a new one pairs by scanning its QR code, or
+ * with the 6-digit code from its tray or dashboard. An address can be typed in for networks that hide devices.
  */
-import { Bluetooth, Laptop, Plus, Wifi } from 'lucide-react'
-import { useState, type SyntheticEvent } from 'react'
+import { Bluetooth, Laptop, Plus, ScanQrCode, Wifi } from 'lucide-react'
+import { useEffect, useState, type SyntheticEvent } from 'react'
 import { isLaptopHost, type Target } from '../../lib/laptopBook.ts'
+import type { PairLink } from '../../lib/pairLink.ts'
 import { client, useConnection } from '../../store/remote.ts'
 import { startBluetooth } from '../../store/bluetooth.ts'
 import { book, useBook, useFound } from '../../store/laptops.ts'
@@ -14,8 +15,11 @@ import { Logo } from '../../ui/Logo.tsx'
 import { Card } from '../../ui/primitives.tsx'
 import { PairScreen } from '../pairing/PairScreen.tsx'
 import { BannerSlot } from '../../ads/BannerSlot.tsx'
+import { ScanQr } from './ScanQr.tsx'
 
 const DEFAULT_PORT = 7777
+/** A laptop on the same Wi-Fi answers at once; Android alone would wait for minutes. */
+const PAIR_WAIT_MS = 10_000
 
 function AddByAddress({ onPick, onCancel }: { onPick: (t: Target) => void; onCancel: () => void }) {
   const [host, setHost] = useState('')
@@ -71,18 +75,60 @@ export function PickLaptop({ onClose }: { onClose?: (() => void) | undefined }) 
   const found = useFound((s) => s.found)
   const status = useConnection((s) => s.status)
   const [adding, setAdding] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  /** The address a code was last sent to, to tell "no answer" from "nothing tried yet". */
+  const [triedHost, setTriedHost] = useState<string | null>(null)
+
+  const waiting = pairing !== null && status.kind === 'pairing'
+  useEffect(() => {
+    if (!waiting) return
+    const timer = setTimeout(() => {
+      client.restart()
+    }, PAIR_WAIT_MS)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [waiting])
+
+  const pair = (host: string, code: string) => {
+    setTriedHost(host)
+    client.pair(code)
+  }
+  const scan = () => {
+    setScanning(true)
+  }
+  const scanned = ({ target, code }: PairLink) => {
+    setScanning(false)
+    // Seen on the Wi-Fi too: then its name and id are known already.
+    book.beginPairing(found.find((f) => f.host === target.host && f.port === target.port) ?? target)
+    pair(target.host, code)
+  }
+
+  if (scanning) {
+    return (
+      <ScanQr
+        onFound={scanned}
+        onClose={() => {
+          setScanning(false)
+        }}
+      />
+    )
+  }
 
   if (pairing !== null) {
     return (
       <PairScreen
         title={`Pair with ${pairing.name}`}
         hint="Type the 6-digit code from LapClicker on the laptop: tray icon, then Pair a phone."
+        problem={status.kind === 'unpaired' && triedHost === pairing.host ? "The laptop didn't answer. Check that LapClicker is running on it and that both are on the same Wi-Fi." : null}
+        onScan={scan}
         error={status.kind === 'unpaired' ? status.error : null}
         busy={status.kind === 'pairing'}
         onPair={(code) => {
-          client.pair(code)
+          pair(pairing.host, code)
         }}
         onCancel={() => {
+          setTriedHost(null)
           book.cancelPairing()
           client.restart()
         }}
@@ -95,6 +141,7 @@ export function PickLaptop({ onClose }: { onClose?: (() => void) | undefined }) 
       <AddByAddress
         onPick={(target) => {
           setAdding(false)
+          setTriedHost(null)
           book.beginPairing(target)
         }}
         onCancel={() => {
@@ -117,6 +164,10 @@ export function PickLaptop({ onClose }: { onClose?: (() => void) | undefined }) 
           For everything, run LapClicker on the laptop, on the same Wi-Fi as this phone.
         </p>
       </div>
+
+      <Button variant="primary" size="lg" icon={<ScanQrCode className="h-5 w-5" aria-hidden="true" />} onClick={scan}>
+        Scan QR code
+      </Button>
 
       {laptops.length > 0 && (
         <section aria-label="Your laptops" className="flex flex-col gap-2">
@@ -160,6 +211,7 @@ export function PickLaptop({ onClose }: { onClose?: (() => void) | undefined }) 
               type="button"
               className="flex min-h-14 items-center gap-3 rounded-[var(--radius-card)] bg-[var(--color-surface)] px-4 py-3 text-left ring-1 ring-inset ring-[var(--color-line)] active:bg-[var(--color-surface-strong)]"
               onClick={() => {
+                setTriedHost(null)
                 book.beginPairing(f)
               }}
             >

@@ -168,6 +168,11 @@ configured cert and key, and refuses to start if either file is missing. See `do
   native plugin also drops non-private addresses and malformed ids. Cleartext http/ws is allowed
   in the app's network security config because Android can't limit it to address ranges; the
   app's own checks keep it on the LAN.
+- **Scanning a QR code.** Any text can be on a QR code, so the app accepts only
+  `http(s)://<local address>:<port>/?pair=<6 digits>`, exactly as the laptop draws it (`pairLink.ts`,
+  unit-tested with 15 kinds of wrong codes). Nothing is opened in a browser. The camera permission is asked
+  for on "Scan QR code"; pictures are read in memory and dropped, and the camera is off as soon as the
+  scanner closes or the app goes to the background.
 - **Storage.** Saved laptops (ids, addresses, device ids, tokens) are encrypted with AES-GCM
   using a key that never leaves the Android Keystore. App backups are off, so the tokens never
   leave the phone.
