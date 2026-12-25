@@ -102,5 +102,6 @@ app/src/main/res/xml/config.xml
 
 # LapClicker: the Play upload key and its passwords never go into git.
 keystore.properties
+admob.properties
 *.jks
 *.keystore
