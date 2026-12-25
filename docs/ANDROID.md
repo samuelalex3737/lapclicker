@@ -133,8 +133,8 @@ Premium is a monthly subscription sold through Google Play Billing (Play Billing
 - **Gamer mode:** a movement stick (W A S D or arrows, eight directions), a look pad that moves the
   mouse, Shoot and Scope (mouse buttons, and they also aim when the finger slides; Scope stays on
   from one tap to the next, or only while held), Jump,
-  Crouch, and 0 to 8 extra buttons the person names and binds. Presets for Valorant and Krunker use
-  each game's default keys. Layouts are kept on the phone (`src/features/gamer/`).
+  Crouch, and 0 to 8 extra buttons the person names and binds. Presets for tactical and for fast
+  shooters use the usual default keys; no layout carries a game's name. Layouts are kept on the phone (`src/features/gamer/`).
 - **On its own layer:** `GamerHost` draws gamer mode next to the app, not inside a tab, so its swipes
   never reach the tabs. `gameScreen` (native) turns the phone sideways, hides the system bars, keeps
   the screen on and excludes the edges from Android's Back gesture.

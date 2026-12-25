@@ -79,11 +79,12 @@ and what changed. Then press "Apply for production"; the review usually takes se
 3. Take out "coming soon": the links in `site/src/links.ts`, the Microsoft Store text, and picture 7 (its
    words are in `web/store/pictures.spec.ts`; `npm run store-pictures` draws it again).
 
-## What still needs a decision
+## Game names
 
-Gamer mode has layouts named after Valorant and Krunker. Riot Games doesn't allow its names or art in a
-commercial app without a licence, so take legal advice or give those layouts neutral names before the
-app is submitted. The store pictures and texts use neither game.
+Riot Games doesn't allow its names or art in a commercial app without a licence, so gamer mode's layouts
+are called "Tactical shooter" and "Fast shooter", and the store pictures and texts name no game. A game's
+name appears in one place: the "Play ...?" offer, when that game is open on the person's own laptop
+(`games.ts`).
 
 ## Sources
 

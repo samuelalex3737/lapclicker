@@ -63,22 +63,22 @@ describe('saved layouts', () => {
 
   it('starts with the presets', () => {
     const saved = loadLayouts()
-    expect(saved.current).toBe('valorant')
-    expect(saved.layouts.map((l) => l.id)).toEqual(['valorant', 'krunker', 'custom'])
+    expect(saved.current).toBe('tactical')
+    expect(saved.layouts.map((l) => l.id)).toEqual(['tactical', 'fast', 'custom'])
     expect(saved.layouts[0]?.extras).toHaveLength(8)
   })
 
   it('keeps changes, and drops anything that is not a real key', () => {
     const saved = loadLayouts()
-    const krunker = must(saved.layouts[1])
-    krunker.extras.push({ label: 'Spray', bind: { kind: 'key', key: 't' } })
-    saveLayouts({ ...saved, current: 'krunker' })
+    const fast = must(saved.layouts[1])
+    fast.extras.push({ label: 'Spray', bind: { kind: 'key', key: 't' } })
+    saveLayouts({ ...saved, current: 'fast' })
     const raw = JSON.parse(must(localStorage.getItem('lapclicker.gamer.v1'))) as { layouts: { extras: unknown[] }[] }
     must(raw.layouts[1]).extras.push({ label: 'Bad', bind: { kind: 'key', key: 'meta' } }, { label: 'X'.repeat(40), bind: { kind: 'mouse', button: 'left' } })
     localStorage.setItem('lapclicker.gamer.v1', JSON.stringify(raw))
 
     const again = loadLayouts()
-    expect(again.current).toBe('krunker')
+    expect(again.current).toBe('fast')
     const extras = must(again.layouts[1]).extras
     expect(extras.map((e) => e.label)).toEqual(['Reload', 'Secondary', 'Melee', 'Spray', 'XXXXXXXXXX'])
   })
@@ -86,10 +86,24 @@ describe('saved layouts', () => {
   it('falls back to the presets when the saved copy is broken', () => {
     localStorage.setItem('lapclicker.gamer.v1', '{not json')
     expect(loadLayouts().layouts).toHaveLength(3)
-    localStorage.setItem('lapclicker.gamer.v1', JSON.stringify({ layouts: [{ id: 'valorant', name: 1 }], current: 'nope' }))
+    localStorage.setItem('lapclicker.gamer.v1', JSON.stringify({ layouts: [{ id: 'tactical', name: 1 }], current: 'nope' }))
     const saved = loadLayouts()
-    expect(saved.current).toBe('valorant')
-    expect(saved.layouts[0]?.name).toBe('Valorant')
+    expect(saved.current).toBe('tactical')
+    expect(saved.layouts[0]?.name).toBe('Tactical shooter')
+  })
+
+  it('keeps buttons changed while two presets had other names', () => {
+    const [first, second] = [must(PRESETS[0]), must(PRESETS[1])]
+    const old = [
+      { ...first, id: 'valorant', name: 'Valorant', sensitivity: 2 },
+      { ...second, id: 'krunker', name: 'Krunker', extras: [{ label: 'Spray', bind: { kind: 'key', key: 't' } }] },
+    ]
+    localStorage.setItem('lapclicker.gamer.v1', JSON.stringify({ layouts: old, current: 'krunker' }))
+    const saved = loadLayouts()
+    expect(saved.current).toBe('fast')
+    expect(saved.layouts.map((l) => l.name)).toEqual(['Tactical shooter', 'Fast shooter', 'Custom'])
+    expect(saved.layouts[0]?.sensitivity).toBe(2)
+    expect(saved.layouts[1]?.extras.map((e) => e.label)).toEqual(['Spray'])
   })
 })
 
@@ -107,14 +121,14 @@ describe('the game in front on the laptop', () => {
   const app = (processName: string, windowTitle = '', category = 'other', site: string | null = null) => gameInFront({ processName, windowTitle, category, site })
 
   it('knows games by their program', () => {
-    expect(app('VALORANT-Win64-Shipping.exe')).toMatchObject({ name: 'Valorant', layout: 'valorant', needsBluetooth: true })
+    expect(app('VALORANT-Win64-Shipping.exe')).toMatchObject({ name: 'Valorant', layout: 'tactical', needsBluetooth: true })
     expect(app('cs2.exe')).toMatchObject({ name: 'Counter-Strike 2', layout: 'custom', needsBluetooth: false })
     expect(app('javaw.exe', 'Minecraft 1.21')?.name).toBe('Minecraft')
     expect(app('javaw.exe', 'Some other Java program')).toBeNull()
   })
 
   it('knows Krunker in a browser tab, but not a search or a video about it', () => {
-    expect(app('brave.exe', 'Krunker - Brave', 'browser')).toMatchObject({ name: 'Krunker', layout: 'krunker' })
+    expect(app('brave.exe', 'Krunker - Brave', 'browser')).toMatchObject({ name: 'Krunker', layout: 'fast' })
     expect(app('chrome.exe', 'krunker - Google Search - Google Chrome', 'browser')).toBeNull()
     expect(app('chrome.exe', 'Krunker funny moments - YouTube', 'browser', 'youtube')).toBeNull()
     expect(app('chrome.exe', 'My notes on Krunker', 'browser')).toBeNull()

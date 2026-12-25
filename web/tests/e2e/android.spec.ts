@@ -432,12 +432,12 @@ test('gamer mode buttons: choose how many extras and what each presses, kept on 
   await tab(page, 'Games')
   await page.setViewportSize({ width: 844, height: 390 })
   await page.getByRole('button', { name: 'Start gamer mode' }).click()
-  await page.getByLabel('Game', { exact: true }).selectOption('krunker')
+  await page.getByLabel('Game', { exact: true }).selectOption('fast')
   await expect(page.getByRole('button', { name: 'Crouch (Shift)' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Melee (Q)' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Buttons', exact: true }).click()
-  const sheet = page.getByRole('dialog', { name: 'Krunker buttons' })
+  const sheet = page.getByRole('dialog', { name: 'Fast shooter buttons' })
   await sheet.getByRole('button', { name: 'One more button' }).click()
   await sheet.getByLabel('Name').last().fill('Spray')
   await sheet.getByLabel('Presses').last().selectOption('key:t')
@@ -488,7 +488,7 @@ test('gamer mode scope: one tap stays scoped while shooting, the next lets go, a
   await expect.poll(last).toBe('2:00000000000000')
 
   // With all eight extras, nothing overlaps or leaves the screen, on small phones too.
-  for (const [width, height] of [[640, 320], [740, 360], [844, 390], [930, 430]] as const) {
+  for (const [width, height] of [[568, 320], [640, 320], [740, 360], [844, 390], [930, 430]] as const) {
     await page.setViewportSize({ width, height })
     const clashes = await page.getByRole('dialog', { name: 'Gamer mode' }).evaluate((dialog) => {
       const parts = [...dialog.querySelectorAll<HTMLElement>('button, select, [data-testid="gamer-stick"]')].map((el) => ({ name: el.getAttribute('aria-label') ?? el.textContent, r: el.getBoundingClientRect() }))
@@ -574,7 +574,7 @@ test('Valorant, or no Premium yet, opens the gamer mode page instead', async ({ 
   await wifiRemote(page, true, VALORANT)
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(page.getByRole('radio', { name: 'Games' })).toBeChecked()
-  await expect(page.getByText(/For games with anti-cheat, like Valorant, use Bluetooth mode/)).toBeVisible()
+  await expect(page.getByText(/For games with anti-cheat, use Bluetooth mode/)).toBeVisible()
   await expect(page.getByText('Play Valorant?')).toHaveCount(0) // already there
 })
 
@@ -631,6 +631,14 @@ test('watch an ad, play 30 minutes: only a watched ad counts, and time running o
   await expect(page.getByTestId('gamer-stick')).toBeVisible()
   await expect(dialog.getByText('30 min left')).toBeVisible()
   await page.screenshot({ path: test.info().outputPath('playing.png') })
+
+  // The bar has room for the layout's name and the time left, upright on a small phone too.
+  for (const [width, height] of [[320, 640], [360, 740], [568, 320], [640, 320]] as const) {
+    await page.setViewportSize({ width, height })
+    const outside = await dialog.locator('header').evaluate((bar) => [...bar.children].filter((el) => !el.classList.contains('sr-only') && (el.getBoundingClientRect().right > innerWidth || el.scrollWidth > el.clientWidth + 1)).map((el) => el.textContent))
+    expect.soft(outside, `${String(width)}x${String(height)}`).toEqual([])
+    await page.screenshot({ path: test.info().outputPath(`bar-${String(width)}.png`) })
+  }
 })
 
 test('gamer mode is in sight: Games on the Trackpad tab, and first in More', async ({ page }) => {

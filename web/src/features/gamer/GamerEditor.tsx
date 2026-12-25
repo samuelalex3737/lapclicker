@@ -149,7 +149,7 @@ export function GamerEditor(props: { open: boolean; saved: SavedLayouts; onChang
               if (preset !== undefined) change(structuredClone(preset))
             }}
           >
-            Back to {layout.name}&apos;s defaults
+            Back to the defaults
           </Button>
         </div>
       )}

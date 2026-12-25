@@ -3,7 +3,7 @@
 export interface LaptopGame {
   name: string
   /** The button layout to open with. */
-  layout: 'valorant' | 'krunker' | 'custom'
+  layout: 'tactical' | 'fast' | 'custom'
   /** Its anti-cheat may ignore keys and mouse movement made by software, as over Wi-Fi. */
   needsBluetooth: boolean
 }
@@ -18,8 +18,8 @@ interface FrontApp {
 const game = (name: string, layout: LaptopGame['layout'] = 'custom', needsBluetooth = false): LaptopGame => ({ name, layout, needsBluetooth })
 
 const BY_PROCESS: readonly [RegExp, LaptopGame][] = [
-  [/^valorant/, game('Valorant', 'valorant', true)],
-  [/^krunker/, game('Krunker', 'krunker')],
+  [/^valorant/, game('Valorant', 'tactical', true)],
+  [/^krunker/, game('Krunker', 'fast')],
   [/^cs2$/, game('Counter-Strike 2')],
   [/^fortniteclient/, game('Fortnite')],
   [/^r5apex/, game('Apex Legends')],
@@ -39,7 +39,7 @@ export function gameInFront(context: FrontApp | null): LaptopGame | null {
   if (process === 'javaw' && /^minecraft/i.test(context.windowTitle)) return game('Minecraft')
   // Krunker runs in a browser tab. A search or a video about it isn't the game.
   if (context.category === 'browser' && (context.site === null || context.site === 'generic') && /^krunker\b/i.test(context.windowTitle) && !/search|wiki|reddit|twitch/i.test(context.windowTitle)) {
-    return game('Krunker', 'krunker')
+    return game('Krunker', 'fast')
   }
   return null
 }

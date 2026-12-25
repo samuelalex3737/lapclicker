@@ -116,7 +116,7 @@ export function MoreTab() {
               <Gamepad2 className="h-7 w-7 shrink-0 land:h-6 land:w-6" aria-hidden="true" />
               <span className="flex min-w-0 flex-1 flex-col gap-[9px] land:flex-none land:text-center">
                 <span className="trim-text font-semibold land:text-sm land:leading-tight">Gamer mode</span>
-                <span className="trim-text truncate text-sm text-[var(--color-text-secondary)] land:hidden">Play Valorant, Krunker and more</span>
+                <span className="trim-text truncate text-sm text-[var(--color-text-secondary)] land:hidden">Play shooters and other games</span>
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-[var(--color-text-secondary)] land:hidden" aria-hidden="true" />
             </button>
