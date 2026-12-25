@@ -20,5 +20,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "vite.config.ts", "playwright.config.ts", "capacitor.config.ts"]
+  "include": ["src", "tests", "store", "vite.config.ts", "playwright.config.ts", "playwright.store.config.ts", "capacitor.config.ts"]
 }

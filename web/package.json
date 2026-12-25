@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "store-pictures": "playwright test --config playwright.store.config.ts",
     "lighthouse": "node tests/perf/lighthouse.ts",
     "tap-accuracy": "node tests/accuracy/tapAccuracy.ts"
   },

@@ -71,6 +71,21 @@ without cancelling it.
 After it is public, put the Store link into `web/src/lib/site.ts`, so Bluetooth mode's "Open the page
 on my laptop" leads there.
 
+## The pictures
+
+```bash
+cd web
+npm run store-pictures     # web/store/out/1-....png to 8-....png, 3840 x 2160
+```
+
+`web/store/screens.spec.ts` photographs the real app and the laptop's page, with the tests' stand-in
+laptop. `pictures.spec.ts` puts those photos into the eight designs. Upload them in the order of their
+numbers: the first is the one people see. `captions.txt` has a caption for each. The films, notes, slides
+and the game on the screens are drawn in `art.ts` and `arena.ts`, so nothing of someone else's is shown.
+Gamer mode is only in the Android app: until that is out, its picture says "coming soon". Microsoft may
+cover the bottom third with text, so a check keeps every headline above it.
+The website needs its packages installed too (`npm install` in `site/`), for its typeface.
+
 ## How the Store version differs
 
 | | Store version | From source or the setup file |
@@ -82,10 +97,10 @@ on my laptop" leads there.
 The package can only declare ports and network types, not "local network only". Another port set in
 `config.json` isn't covered: Windows then asks.
 
-## Tested so far (2026-12-20)
+## Tested so far (2026-12-25)
 
 The package builds and Microsoft's `makeappx` accepts it; its manifest and the start at sign-in logic
 have tests. Version 1.1.0
-was accepted by Partner Center and submitted for certification on 2026-12-21. Version 1.1.1, with the
-new logo, is built and waits for 1.1.0 to be published. **Neither has been installed or run as a Store
-app yet.**
+passed certification and is in the Store since 2026-12-23, by direct link only:
+https://apps.microsoft.com/detail/9N8JXTJ3N3G7. Version 1.1.1, with the new logo and pictures, is built
+and not submitted yet. **Neither has been installed or run as a Store app yet.**

@@ -33,3 +33,6 @@ site/playwright-report/
 
 # Partner Center identity for the Store package: kept on the laptop that builds it.
 agent/packaging/store_identity.json
+
+# The Microsoft Store pictures, drawn by `npm run store-pictures`
+web/store/out/
