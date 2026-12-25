@@ -148,18 +148,18 @@ export function GamerMode({ target, connected, onClose }: { target: InputTarget;
         e.preventDefault()
       }}
     >
-      <header className="flex items-center gap-2 px-3 pt-[max(0.25rem,env(safe-area-inset-top))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
-        <button type="button" aria-label="Close gamer mode" className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-surface-strong)]" onClick={onClose}>
+      <header className="flex flex-wrap items-center gap-2 px-3 land:flex-nowrap pt-[max(0.25rem,env(safe-area-inset-top))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+        <button type="button" aria-label="Close gamer mode" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-strong)]" onClick={onClose}>
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
-        <Gamepad2 className="ml-1 h-5 w-5 text-[var(--color-text-secondary)]" aria-hidden="true" />
+        <Gamepad2 className="ml-1 h-5 w-5 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
         <label className="sr-only" htmlFor="gamer-layout">
           Game
         </label>
         <select
           id="gamer-layout"
           value={layout.id}
-          className="min-h-11 rounded-full bg-[var(--color-surface-strong)] px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+          className="min-h-11 min-w-0 truncate rounded-full bg-[var(--color-surface-strong)] px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           onChange={(e) => {
             update({ ...saved, current: e.target.value })
           }}
@@ -261,7 +261,7 @@ function Controls({ layout, input }: { layout: GameLayout; input: GameInput }) {
     <div className="flex min-h-0 flex-1 flex-col gap-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
       {layout.extras.length > 0 && (
         // Across the whole width, so even eight never reach down to Jump and Shoot.
-        <div className="flex flex-wrap justify-end gap-x-2 gap-y-1">
+        <div className="flex flex-wrap justify-end gap-x-2 gap-y-1 max-[639px]:gap-x-1 max-[639px]:[&>button]:min-w-12 max-[639px]:[&>button]:px-2">
           {layout.extras.map((e, i) => (
             <GameButton key={`${String(i)}-${e.label}`} label={e.label} bind={e.bind} input={input} size="small" />
           ))}

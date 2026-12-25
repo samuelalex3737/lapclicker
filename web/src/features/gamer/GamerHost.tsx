@@ -86,7 +86,7 @@ export function GamerIntro() {
         <GamerArt className="mx-auto w-full max-w-xs land:w-1/2" />
         <div className="flex flex-1 flex-col gap-4 short:gap-3">
           <p className="text-[var(--color-text-secondary)]">
-            Play Valorant, Krunker and other games on your laptop with your phone: a stick to move, a pad to aim, and buttons you choose yourself. Watch a short ad and try it for 30 minutes.
+            Play shooters and other games on your laptop with your phone: a stick to move, a pad to aim, and buttons you choose yourself. Watch a short ad and try it for 30 minutes.
           </p>
           <div className="flex gap-2">
             <Button className="flex-1" onClick={close}>

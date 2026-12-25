@@ -1,6 +1,7 @@
 /**
  * Gamer mode's button layouts: which key or mouse button each on-screen control presses.
- * Presets for popular games, plus the person's own, kept on this phone.
+ * Presets for two kinds of shooter, plus the person's own, kept on this phone. They are named after
+ * the kind of game, not after a game: those names belong to their makers.
  */
 import { HOLD_KEY_NAMES, type HoldKeyName } from '../../lib/protocol.ts'
 
@@ -38,11 +39,11 @@ const key = (k: HoldKeyName): Binding => ({ kind: 'key', key: k })
 const mouse = (button: MouseButton): Binding => ({ kind: 'mouse', button })
 const extra = (label: string, k: HoldKeyName): ExtraButton => ({ label, bind: key(k) })
 
-/** Each game's own default keys, so a layout works without changing the game's settings. */
+/** The usual default keys, so a layout works without changing the game's settings. */
 export const PRESETS: readonly GameLayout[] = [
   {
-    id: 'valorant',
-    name: 'Valorant',
+    id: 'tactical',
+    name: 'Tactical shooter',
     movement: 'wasd',
     shoot: mouse('left'),
     aim: mouse('right'),
@@ -57,13 +58,13 @@ export const PRESETS: readonly GameLayout[] = [
       extra('Ultimate', 'x'),
       extra('Walk', 'shift'),
       extra('Use', 'f'),
-      extra('Spike', '4'),
+      extra('Plant', '4'),
     ],
     sensitivity: 1.2,
   },
   {
-    id: 'krunker',
-    name: 'Krunker',
+    id: 'fast',
+    name: 'Fast shooter',
     movement: 'wasd',
     shoot: mouse('left'),
     aim: mouse('right'),
@@ -161,6 +162,10 @@ export function stickKeys(layout: GameLayout, x: number, y: number, deadZone = 0
 
 const STORE_KEY = 'lapclicker.gamer.v1'
 
+/** What two presets were called up to 1.5.4, so buttons someone changed then are kept. */
+const OLD_IDS: Partial<Record<string, string>> = { valorant: 'tactical', krunker: 'fast' }
+const newId = (id: string) => OLD_IDS[id] ?? id
+
 export interface SavedLayouts {
   layouts: GameLayout[]
   current: string
@@ -186,7 +191,7 @@ function clean(raw: unknown): GameLayout | null {
     .filter((e): e is ExtraButton => e !== null)
   const sensitivity = typeof r.sensitivity === 'number' && Number.isFinite(r.sensitivity) ? r.sensitivity : 1.2
   return {
-    id: r.id.slice(0, 40),
+    id: newId(r.id.slice(0, 40)),
     name: r.name.slice(0, 24),
     movement: r.movement === 'arrows' ? 'arrows' : 'wasd',
     shoot,
@@ -201,13 +206,15 @@ function clean(raw: unknown): GameLayout | null {
 
 /** The presets, with any the person changed in their place. */
 export function loadLayouts(): SavedLayouts {
-  const fallback = { layouts: PRESETS.map((p) => structuredClone(p)), current: 'valorant' }
+  const fallback = { layouts: PRESETS.map((p) => structuredClone(p)), current: 'tactical' }
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as { layouts?: unknown; current?: unknown } | null
     if (raw === null || !Array.isArray(raw.layouts)) return fallback
     const saved = raw.layouts.map(clean).filter((l): l is GameLayout => l !== null)
-    const layouts = PRESETS.map((p) => saved.find((s) => s.id === p.id) ?? structuredClone(p))
-    const current = typeof raw.current === 'string' && layouts.some((l) => l.id === raw.current) ? raw.current : 'valorant'
+    // The name is always the preset's: it can't be changed in the app, and an old copy has the old one.
+    const layouts = PRESETS.map((p) => ({ ...(saved.find((s) => s.id === p.id) ?? structuredClone(p)), name: p.name }))
+    const wanted = typeof raw.current === 'string' ? newId(raw.current) : ''
+    const current = layouts.some((l) => l.id === wanted) ? wanted : 'tactical'
     return { layouts, current }
   } catch {
     return fallback

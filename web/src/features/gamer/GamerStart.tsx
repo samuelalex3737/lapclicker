@@ -41,7 +41,7 @@ export function GamerStart({ mode }: { mode: GameLink }) {
         </div>
         <GamerArt className="mx-auto w-full max-w-[17rem] short:hidden land:hidden" />
         <p className="text-sm text-[var(--color-text-secondary)] land:col-start-1">
-          Ready for Valorant and Krunker, or set the buttons for any game: jump, crouch, shoot, scope and up to 8 more.
+          Ready for tactical and fast shooters, or set the buttons for any game: jump, crouch, shoot, scope and up to 8 more.
         </p>
         <div className="flex flex-col gap-3 short:gap-2 land:col-start-2 land:row-span-2 land:row-start-1 land:gap-2">
           {(premium || leftMs > 0) && start}
@@ -58,8 +58,8 @@ export function GamerStart({ mode }: { mode: GameLink }) {
         <Bluetooth className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
         <p className="text-sm text-[var(--color-text-secondary)]">
           {mode === 'bluetooth'
-            ? 'In Bluetooth mode your phone is a real keyboard and mouse to the laptop, so games with anti-cheat, like Valorant, see it like any other.'
-            : 'For games with anti-cheat, like Valorant, use Bluetooth mode: the laptop then sees a real keyboard and mouse. Browser games like Krunker work over Wi-Fi too.'}
+            ? 'In Bluetooth mode your phone is a real keyboard and mouse to the laptop, so games with anti-cheat see it like any other.'
+            : 'For games with anti-cheat, use Bluetooth mode: the laptop then sees a real keyboard and mouse. Browser games usually work over Wi-Fi too.'}
         </p>
       </Card>
     </div>
