@@ -73,8 +73,9 @@ and what changed. Then press "Apply for production"; the review usually takes se
 
 1. In AdMob, link the app to its Google Play page. Google then reviews it, usually in two or three days,
    and only after that do ads run in full.
-2. Check in AdMob > Apps > app-ads.txt that it found the file. It is in `site/public/`, and the website
-   must have been published with it. Finding it can take a week.
+2. Check in AdMob > Apps > app-ads.txt that it found the file. It is live at
+   https://lapclicker.vercel.app/app-ads.txt. The page in AdMob stays empty until the app is on Google Play
+   and asks for ads; finding the file can then take a week.
 3. Take out "coming soon": the links in `site/src/links.ts`, the Microsoft Store text, and picture 7 (its
    words are in `web/store/pictures.spec.ts`; `npm run store-pictures` draws it again).
 

@@ -14,6 +14,8 @@ npm test         # every screen size, the demo, light and dark, links, accessibi
   "Coming soon"; put the address there once the app is live.
 - **Live at** https://lapclicker.vercel.app (Vercel project `lapclicker`). It isn't connected to GitHub, so
   a push doesn't update it. To update it, run `npm run build`, then in `site/dist` run
-  `npx vercel link --project lapclicker` and `npx vercel deploy --prod`.
+  `npx vercel link --project lapclicker` and `npx vercel deploy --prod`. From a script, add `--yes` and
+  close the input (`</dev/null`), or a hidden question can keep it waiting.
 - **Privacy policy:** when `docs/PRIVACY_POLICY.md` changes, update its date and publish the site again.
-- **For ads:** `public/app-ads.txt` holds the line AdMob gives; it counts once the site is published.
+- **For ads:** `public/app-ads.txt` holds the line AdMob gives; live since 2026-12-25 at
+  https://lapclicker.vercel.app/app-ads.txt.
