@@ -332,11 +332,12 @@ export function LaunchTab() {
                 </li>
               ))}
             </ul>
-            <div className="flex gap-3">
-              <Button className="flex-1" size="lg" icon={<Globe className="h-5 w-5" aria-hidden="true" />} onClick={() => { setOpenUrl(true) }}>
+            {/* Each as wide as its words, on one line down to 360px. Narrower, the words wrap beside the icon. */}
+            <div className="flex gap-2">
+              <Button className="flex-auto flex-nowrap! px-2.5!" size="lg" icon={<Globe className="h-5 w-5 shrink-0" aria-hidden="true" />} onClick={() => { setOpenUrl(true) }}>
                 Open a website
               </Button>
-              <Button className="flex-1" size="lg" icon={<Plus className="h-5 w-5" aria-hidden="true" />} onClick={() => { setForm({ shortcut: null }) }}>
+              <Button className="flex-auto flex-nowrap! px-2.5!" size="lg" icon={<Plus className="h-5 w-5 shrink-0" aria-hidden="true" />} onClick={() => { setForm({ shortcut: null }) }}>
                 Add shortcut
               </Button>
             </div>

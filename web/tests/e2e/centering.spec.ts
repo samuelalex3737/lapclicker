@@ -62,3 +62,22 @@ for (const size of [
     expect(found).toEqual([])
   })
 }
+
+for (const width of [320, 360, 390, 430]) {
+  test(`Launch: each button's icon stays beside its words at ${String(width)}px`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'android-app')
+    await page.setViewportSize({ width, height: 780 })
+    const agent = new FakeAgent({ sessions: [], context: null })
+    await agent.install(page)
+    await page.goto('/')
+    await tab(page, 'Launch')
+    for (const name of ['Open a website', 'Add shortcut']) {
+      const button = page.getByRole('button', { name })
+      const icon = await button.locator('svg').boundingBox()
+      const words = await button.locator('span').boundingBox()
+      if (icon === null || words === null) throw new Error(`no ${name}`)
+      expect(icon.x + icon.width, name).toBeLessThanOrEqual(words.x)
+      if (width >= 360) expect(words.height, `${name} is on one line`).toBeLessThan(24)
+    }
+  })
+}
