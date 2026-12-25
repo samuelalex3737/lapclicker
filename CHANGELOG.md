@@ -65,7 +65,7 @@ Store and for iPhone.
   firewall rule for the local network only, and a clean uninstall. Not signed yet: Windows Smart
   App Control blocks it, see docs/WINDOWS_INSTALLER.md.
 - **Microsoft Store package** (`scripts/build_store_package.py`, docs/MICROSOFT_STORE.md), with start
-  at sign-in through Windows' own startup apps and the firewall ports declared. Submitted on 2026-12-21, in certification.
+  at sign-in through Windows' own startup apps and the firewall ports declared. Submitted on 2026-12-21, in the Store since 2026-12-23.
 - Opening LapClicker a second time shows the dashboard instead of failing silently.
 - **Reconnect without the token**: the laptop sends a one-time challenge on every connection,
   and the Android app (and the browser page in HTTPS mode) proves it holds the token without
