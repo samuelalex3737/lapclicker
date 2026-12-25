@@ -76,16 +76,19 @@ function WifiApp() {
   return (
     <>
       {choose ? (
-        <main className="mx-auto flex h-full max-w-md flex-col justify-center overflow-y-auto px-4 pt-safe pb-safe">
-          <PickLaptop
-            onClose={
-              picking && current !== null
-                ? () => {
-                    setPicking(false)
-                  }
-                : undefined
-            }
-          />
+        <main className="mx-auto flex h-full max-w-md flex-col overflow-y-auto px-4 pt-safe pb-safe">
+          {/* In the middle when it fits; otherwise it starts at the top, so all of it can be scrolled to. */}
+          <div className="my-auto py-3">
+            <PickLaptop
+              onClose={
+                picking && current !== null
+                  ? () => {
+                      setPicking(false)
+                    }
+                  : undefined
+              }
+            />
+          </div>
         </main>
       ) : session === null ? (
         <Splash

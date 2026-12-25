@@ -56,6 +56,10 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <!-- Scanning the laptop's QR code. Asked for only when the person taps "Scan QR code". -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <!-- Phones without Bluetooth can still install the app and use Wi-Fi. -->
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 </manifest>

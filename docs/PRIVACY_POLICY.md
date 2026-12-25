@@ -1,6 +1,6 @@
 # LapClicker privacy policy
 
-Last updated: 21 December 2026
+Last updated: 25 December 2026
 
 LapClicker lets you control your own laptop from your phone. There is no LapClicker account and no
 LapClicker server: we don't receive or store anything about you.
@@ -15,6 +15,8 @@ screen, clipboard text and files you send. None of it goes to us.
   technical log in the `.lapclicker` folder of your user folder. The log never contains typed text.
   Files you send are saved in Downloads\LapClicker.
 - **On the phone,** the app keeps your paired laptops, encrypted.
+- **The camera** is used only while you scan the laptop's QR code in the app. The pictures are read on the
+  phone and dropped at once: they aren't saved or sent to anyone.
 - Except in HTTPS mode, the connection on your Wi-Fi isn't encrypted. Use networks you trust.
 
 ## Bluetooth mode

@@ -37,8 +37,8 @@ const WAYS: [Way, Way, Way] = [
     tag: 'With the Android app and the laptop program',
     steps: [
       { title: 'Install both', text: 'Get the app on your phone and LapClicker on your Windows laptop.' },
-      { title: 'Use the same Wi-Fi', text: 'Your laptop shows up in the app by itself. Tap it.' },
-      { title: 'Type the code', text: 'Enter the 6 digits shown on the laptop. You only do this once.' },
+      { title: 'Use the same Wi-Fi', text: 'Connect your phone to the Wi-Fi your laptop is on.' },
+      { title: 'Scan the code', text: <>Tap <B>Scan QR code</B> in the app and point your phone at the laptop. You can also type the 6 digits. You only do this once.</> },
     ],
   },
   {

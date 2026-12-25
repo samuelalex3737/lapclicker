@@ -81,6 +81,7 @@ plain localStorage), and ads are only recorded (`window.__lapclickerAds`). The P
 | `web/src/app/AndroidApp.tsx` | The app's root: laptop list, connecting screen, discovery, start-up ad |
 | `web/src/lib/laptopBook.ts` | Saved laptops by id, the address in use, following a laptop to a new address |
 | `web/src/store/laptops.ts` | Loads and saves the book through secure storage; discovery events |
+| `web/src/features/laptops/ScanQr.tsx`, `web/src/lib/qrCamera.ts`, `pairLink.ts` | "Scan QR code": the camera, reading the code (jsQR, Apache 2.0), and accepting only a LapClicker address on the local network |
 | `web/src/lib/native.ts` | The native plugin's interface |
 | `web/android/app/src/main/java/.../LapClickerNativePlugin.java` | Discovery (NsdManager) and Keystore-encrypted storage. No third-party code |
 | `web/src/ads/rules.ts` | Where ads may appear and how often (unit-tested) |
@@ -176,7 +177,7 @@ Settings then says "Test copy", and a release build refuses to start (`refusePre
 3. Build the bundle with the real AdMob ids (above): `app/build/outputs/bundle/release/app-release.aab`.
 4. In Play Console: a closed test with at least 12 testers for 14 days (new personal accounts),
    then production.
-5. Data safety form: the app collects nothing itself. The AdMob SDK collects the advertising ID,
+5. Data safety form: the app collects nothing itself. (The camera only reads the laptop's QR code, on the phone.) The AdMob SDK collects the advertising ID,
    device and app interaction data for ads. Google Play Billing handles purchases (declare
    purchase history as collected by Google Play). Declare "Contains ads" and "In-app purchases".
 6. Privacy policy: required. It must say the remote control stays on the local network and that
@@ -185,7 +186,6 @@ Settings then says "Test copy", and a release build refuses to start (`refusePre
 
 ## Not done yet
 
-- QR scanning inside the app (pairing is by the 6-digit code, or by typing an address).
 - Call buttons and custom button layouts in Bluetooth mode (key combos work).
 - Waking a laptop from the app's laptop list. Wake-on-LAN works from a connected laptop's
   Laptops screen, like the browser version; the phone itself does not send wake packets.

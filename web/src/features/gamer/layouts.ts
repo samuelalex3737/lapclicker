@@ -162,7 +162,7 @@ export function stickKeys(layout: GameLayout, x: number, y: number, deadZone = 0
 
 const STORE_KEY = 'lapclicker.gamer.v1'
 
-/** What two presets were called up to 1.5.4, so buttons someone changed then are kept. */
+/** What two presets were called up to version 1.5.4, so buttons someone changed then are kept. */
 const OLD_IDS: Partial<Record<string, string>> = { valorant: 'tactical', krunker: 'fast' }
 const newId = (id: string) => OLD_IDS[id] ?? id
 
